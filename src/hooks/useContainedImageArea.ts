@@ -12,19 +12,20 @@ export function useContainedImageArea(proporcao: number | null) {
 
   useEffect(() => {
     const caixa = ref.current;
-    if (!caixa || !proporcao || !Number.isFinite(proporcao)) return;
+    if (!caixa || proporcao === null || proporcao <= 0 || !Number.isFinite(proporcao)) return;
+    const proporcaoImagem: number = proporcao;
 
     function atualizar(larguraCaixa: number, alturaCaixa: number) {
       if (larguraCaixa <= 0 || alturaCaixa <= 0) return;
 
-      const largura = Math.min(larguraCaixa, alturaCaixa * proporcao);
-      const altura = Math.min(alturaCaixa, larguraCaixa / proporcao);
+      const largura = Math.min(larguraCaixa, alturaCaixa * proporcaoImagem);
+      const altura = Math.min(alturaCaixa, larguraCaixa / proporcaoImagem);
       setDimensoes((atuais) =>
-        atuais?.proporcao === proporcao &&
+        atuais?.proporcao === proporcaoImagem &&
         Math.abs(atuais.largura - largura) < 0.5 &&
         Math.abs(atuais.altura - altura) < 0.5
           ? atuais
-          : { proporcao, largura, altura },
+          : { proporcao: proporcaoImagem, largura, altura },
       );
     }
 

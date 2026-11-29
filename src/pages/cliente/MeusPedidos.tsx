@@ -110,6 +110,8 @@ export function MeusPedidos() {
           key={idAberto}
           id={idAberto}
           numPedido={pedidoAberto?.num_pedido ?? 0}
+          modelos={modelos}
+          tecidos={tecidos}
           onFechar={fecharModal}
         />
       )}

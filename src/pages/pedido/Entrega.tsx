@@ -21,8 +21,18 @@ import { criarPedido, type PedidoCriado } from '../../services/pedidos.ts';
 
 const diasDaSemana = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 const nomesDosMeses = [
-  'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
-  'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro',
+  'janeiro',
+  'fevereiro',
+  'março',
+  'abril',
+  'maio',
+  'junho',
+  'julho',
+  'agosto',
+  'setembro',
+  'outubro',
+  'novembro',
+  'dezembro',
 ];
 
 function dataLocal(data: Date): string {
@@ -50,9 +60,7 @@ function nomeModalidade(modalidade: ModalidadeFrete): string {
   return modalidade === 'sedex' ? 'SEDEX' : 'Padrão';
 }
 
-function conjuntoCompleto(
-  conjunto: ConjuntoPedidoBody,
-): conjunto is ConjuntoPedidoCompleto {
+function conjuntoCompleto(conjunto: ConjuntoPedidoBody): conjunto is ConjuntoPedidoCompleto {
   return Boolean(conjunto.id_tecido && conjunto.cima.id_modelo && conjunto.baixo.id_modelo);
 }
 
@@ -121,28 +129,25 @@ export function Entrega() {
   const numeroValido = dadosEntrega.semNumero || Boolean(dadosEntrega.numero.trim());
   const dataSelecionadaValida = Boolean(
     dadosEntrega.dataEntregaPrevista &&
-      calendario?.dias.some(
-        (dia) => dia.data === dadosEntrega.dataEntregaPrevista && dia.disponivel,
-      ),
+    calendario?.dias.some((dia) => dia.data === dadosEntrega.dataEntregaPrevista && dia.disponivel),
   );
   const enderecoCompleto = Boolean(
-    dadosEntrega.rua.trim() &&
-      dadosEntrega.bairro.trim() &&
-      numeroValido,
+    dadosEntrega.rua.trim() && dadosEntrega.bairro.trim() && numeroValido,
   );
   const formularioValido = Boolean(
     conjuntos.length > 0 &&
-      catalogoCompleto &&
-      subtotalCentavos !== null &&
-      cepValido &&
-      enderecoCompleto &&
-      telefoneValido &&
-      modalidadeSelecionada &&
-      dataSelecionadaValida,
+    catalogoCompleto &&
+    subtotalCentavos !== null &&
+    cepValido &&
+    enderecoCompleto &&
+    telefoneValido &&
+    modalidadeSelecionada &&
+    dataSelecionadaValida,
   );
-  const totalCentavos = subtotalCentavos !== null && modalidadeSelecionada
-    ? subtotalCentavos + Math.round(modalidadeSelecionada.preco * 100)
-    : null;
+  const totalCentavos =
+    subtotalCentavos !== null && modalidadeSelecionada
+      ? subtotalCentavos + Math.round(modalidadeSelecionada.preco * 100)
+      : null;
 
   /* oxlint-disable react(set-state-in-effect) */
   useEffect(() => {
@@ -408,18 +413,14 @@ export function Entrega() {
                 id_modelo: cimaIndisponivel ? null : conjunto.cima.id_modelo,
                 aderecos: cimaIndisponivel
                   ? []
-                  : conjunto.cima.aderecos.filter(
-                      (item) => !idsRemovidos.has(item.id_adereco),
-                    ),
+                  : conjunto.cima.aderecos.filter((item) => !idsRemovidos.has(item.id_adereco)),
               },
               baixo: {
                 ...conjunto.baixo,
                 id_modelo: baixoIndisponivel ? null : conjunto.baixo.id_modelo,
                 aderecos: baixoIndisponivel
                   ? []
-                  : conjunto.baixo.aderecos.filter(
-                      (item) => !idsRemovidos.has(item.id_adereco),
-                    ),
+                  : conjunto.baixo.aderecos.filter((item) => !idsRemovidos.has(item.id_adereco)),
               },
             };
           }),
@@ -483,7 +484,10 @@ export function Entrega() {
     Number(mesExibido.slice(5, 7)),
     0,
   ).getDate();
-  const calendarioCarregado = useMemo(() => calendario?.mes === mesExibido, [calendario, mesExibido]);
+  const calendarioCarregado = useMemo(
+    () => calendario?.mes === mesExibido,
+    [calendario, mesExibido],
+  );
 
   return (
     <section className="entrega">
@@ -673,98 +677,119 @@ export function Entrega() {
                 </p>
               </>
             ) : (
-              <p className="entrega__ajuda">Não há modalidades de frete disponíveis para este CEP.</p>
+              <p className="entrega__ajuda">
+                Não há modalidades de frete disponíveis para este CEP.
+              </p>
             )
           ) : (
-            <p className="entrega__ajuda">Calcule o frete para consultar as modalidades disponíveis.</p>
+            <p className="entrega__ajuda">
+              Calcule o frete para consultar as modalidades disponíveis.
+            </p>
           )}
         </section>
 
-        <section className="entrega__secao entrega__secao--agenda" aria-labelledby="entrega-data-titulo">
+        <section
+          className="entrega__secao entrega__secao--agenda"
+          aria-labelledby="entrega-data-titulo"
+        >
           <div className="entrega__calendario">
-            <h2 id="entrega-data-titulo" className="entrega__agenda-titulo">Data de entrega</h2>
-          {modalidadeSelecionada && calendarioCarregado && calendario && (
-                <p className="entrega__ajuda entrega__primeira-data">
-                  A primeira data possível é{' '}
-                  {new Date(`${calendario.data_minima}T12:00:00`).toLocaleDateString('pt-BR')}.
-                </p>
-              )}
-                <div className="entrega__calendario-topo">
-                  <button
-                    aria-label="Mês anterior"
-                    className="entrega__mes"
-                    type="button"
-                    onClick={() => navegarMes(-1)}
-                  >
-                    ‹
-                  </button>
-                  <h3>
-                    {nomesDosMeses[Number(mesExibido.slice(5, 7)) - 1]} de {mesExibido.slice(0, 4)}
-                  </h3>
-                  <button
-                    aria-label="Próximo mês"
-                    className="entrega__mes"
-                    type="button"
-                    onClick={() => navegarMes(1)}
-                  >
-                    ›
-                  </button>
-                </div>
-                {carregandoCalendario ? (
-                  <p className="entrega__ajuda" role="status">Carregando datas disponíveis...</p>
-                ) : erroCalendario ? (
-                  <div className="entrega__mensagem entrega__mensagem--erro" role="alert">
-                    <p>{erroCalendario}</p>
+            <h2 id="entrega-data-titulo" className="entrega__agenda-titulo">
+              Data de entrega
+            </h2>
+            {modalidadeSelecionada && calendarioCarregado && calendario && (
+              <p className="entrega__ajuda entrega__primeira-data">
+                A primeira data possível é{' '}
+                {new Date(`${calendario.data_minima}T12:00:00`).toLocaleDateString('pt-BR')}.
+              </p>
+            )}
+            <div className="entrega__calendario-topo">
+              <button
+                aria-label="Mês anterior"
+                className="entrega__mes"
+                type="button"
+                onClick={() => navegarMes(-1)}
+              >
+                ‹
+              </button>
+              <h3>
+                {nomesDosMeses[Number(mesExibido.slice(5, 7)) - 1]} de {mesExibido.slice(0, 4)}
+              </h3>
+              <button
+                aria-label="Próximo mês"
+                className="entrega__mes"
+                type="button"
+                onClick={() => navegarMes(1)}
+              >
+                ›
+              </button>
+            </div>
+            {carregandoCalendario ? (
+              <p className="entrega__ajuda" role="status">
+                Carregando datas disponíveis...
+              </p>
+            ) : erroCalendario ? (
+              <div className="entrega__mensagem entrega__mensagem--erro" role="alert">
+                <p>{erroCalendario}</p>
+                <button
+                  className="botao"
+                  type="button"
+                  onClick={() => setTentativaCalendario((tentativa) => tentativa + 1)}
+                >
+                  Tentar novamente
+                </button>
+              </div>
+            ) : calendarioCarregado && calendario ? (
+              <div className="entrega__dias" role="group" aria-label="Dias da semana">
+                {diasDaSemana.map((dia) => (
+                  <span className="entrega__dia-semana" key={dia}>
+                    {dia}
+                  </span>
+                ))}
+                {Array.from({ length: primeiroDia }, (_, indice) => (
+                  <span aria-hidden="true" className="entrega__dia-vazio" key={`vazio-${indice}`} />
+                ))}
+                {Array.from({ length: diasNoMes }, (_, indice) => {
+                  const dia = indice + 1;
+                  const data = `${mesExibido}-${String(dia).padStart(2, '0')}`;
+                  const informacaoDia = calendario.dias.find((item) => item.data === data);
+                  const disponivel = Boolean(informacaoDia?.disponivel);
+                  const bloqueada = Boolean(informacaoDia?.bloqueada);
+                  const selecionada = dadosEntrega.dataEntregaPrevista === data;
+                  return (
                     <button
-                      className="botao"
+                      aria-label={`${new Date(`${data}T12:00:00`).toLocaleDateString('pt-BR', { dateStyle: 'full' })}${bloqueada ? ': bloqueado' : !disponivel ? ': indisponível' : ''}`}
+                      aria-pressed={selecionada}
+                      className={`entrega__dia${selecionada ? ' entrega__dia--selecionado' : ''}${bloqueada ? ' entrega__dia--bloqueada' : ''}`}
+                      disabled={!disponivel}
+                      key={data}
                       type="button"
-                      onClick={() => setTentativaCalendario((tentativa) => tentativa + 1)}
+                      onClick={() => selecionarData(data)}
                     >
-                      Tentar novamente
+                      {dia}
                     </button>
-                  </div>
-                ) : calendarioCarregado && calendario ? (
-                  <div className="entrega__dias" role="group" aria-label="Dias da semana">
-                    {diasDaSemana.map((dia) => (
-                      <span className="entrega__dia-semana" key={dia}>{dia}</span>
-                    ))}
-                    {Array.from({ length: primeiroDia }, (_, indice) => (
-                      <span aria-hidden="true" className="entrega__dia-vazio" key={`vazio-${indice}`} />
-                    ))}
-                    {Array.from({ length: diasNoMes }, (_, indice) => {
-                      const dia = indice + 1;
-                      const data = `${mesExibido}-${String(dia).padStart(2, '0')}`;
-                      const informacaoDia = calendario.dias.find((item) => item.data === data);
-                      const disponivel = Boolean(informacaoDia?.disponivel);
-                      const selecionada = dadosEntrega.dataEntregaPrevista === data;
-                      return (
-                        <button
-                          aria-label={new Date(`${data}T12:00:00`).toLocaleDateString('pt-BR', { dateStyle: 'full' })}
-                          aria-pressed={selecionada}
-                          className={`entrega__dia${selecionada ? ' entrega__dia--selecionado' : ''}`}
-                          disabled={!disponivel}
-                          key={data}
-                          type="button"
-                          onClick={() => selecionarData(data)}
-                        >
-                          {dia}
-                        </button>
-                      );
-                    })}
-                  </div>
-                ) : null}
+                  );
+                })}
+              </div>
+            ) : null}
             {!modalidadeSelecionada && (
-              <p className="entrega__ajuda">As datas serão atualizadas conforme a modalidade escolhida.</p>
+              <p className="entrega__ajuda">
+                As datas serão atualizadas conforme a modalidade escolhida.
+              </p>
             )}
           </div>
         </section>
 
         {!catalogoCompleto && (
           <p className="entrega__mensagem entrega__mensagem--erro" role="alert">
-            Não foi possível validar os itens do pedido. Volte ao resumo e confira se os modelos, o tecido e os adereços continuam disponíveis.
+            Não foi possível validar os itens do pedido. Volte ao resumo e confira se os modelos, o
+            tecido e os adereços continuam disponíveis.
           </p>
         )}
-        {erro && <p className="entrega__mensagem entrega__mensagem--erro" role="alert">{erro}</p>}
+        {erro && (
+          <p className="entrega__mensagem entrega__mensagem--erro" role="alert">
+            {erro}
+          </p>
+        )}
 
         <div className="resumo-pedido__totais">
           <TotaisPedido
@@ -809,11 +834,11 @@ export function Entrega() {
             className="entrega__confirmacao"
             role="dialog"
           >
-            <span aria-hidden="true" className="entrega__confirmacao-icone">✓</span>
+            <span aria-hidden="true" className="entrega__confirmacao-icone">
+              ✓
+            </span>
             <p className="entrega__confirmacao-sobretitulo">Pedido recebido com sucesso</p>
-            <h2 id="pedido-confirmado-titulo">
-              Pedido #{pedidoConfirmado.num_pedido} confirmado!
-            </h2>
+            <h2 id="pedido-confirmado-titulo">Pedido #{pedidoConfirmado.num_pedido} confirmado!</h2>
             <p>
               Seu pedido foi enviado para análise. Você poderá acompanhar as próximas atualizações
               na área de pedidos.

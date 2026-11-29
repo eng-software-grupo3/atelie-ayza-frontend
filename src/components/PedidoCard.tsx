@@ -79,7 +79,13 @@ export function PedidoCard({ pedido, modelos, tecidos, onVerDetalhes }: Props) {
   const motivo = pedido.motivo_recusa_cancelamento?.trim();
 
   return (
-    <article className="pedido-card">
+    <article
+      className="pedido-card pedido-card--clicavel"
+      onClick={(evento) => {
+        if ((evento.target as HTMLElement).closest('button, a, input, select, textarea')) return;
+        onVerDetalhes();
+      }}
+    >
       <header className="pedido-card__topo">
         <h2 className="pedido-card__numero">Pedido #{pedido.num_pedido}</h2>
         <StatusPedido status={pedido.status} />

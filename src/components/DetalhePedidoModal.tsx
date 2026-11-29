@@ -1,49 +1,33 @@
-import { useEffect, useRef, useState } from 'react';
-import { formatarMoeda } from '../data/pedido.ts';
-import {
-  formatarDataEntrega,
-  formatarDataHoraPedido,
-  formatarDataPedido,
-  pedidoFoiAceito,
-} from '../data/statusPedido.ts';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { coresDosAderecos, formatarMoeda } from '../data/pedido.ts';
+import { formatarDataEntrega, formatarDataPedido, pedidoFoiAceito } from '../data/statusPedido.ts';
 import { ErroApi } from '../services/api.ts';
 import {
-  buscarPedido,
-  type PecaPedido as PecaDoPedido,
-  type PedidoDetalhe,
-} from '../services/pedidos.ts';
+  carregarAderecos,
+  type AderecoCatalogo,
+  type ModeloCatalogo,
+  type TecidoCatalogo,
+  urlDaImagemCatalogo,
+} from '../services/catalogo.ts';
+import { buscarPedido, type PedidoDetalhe } from '../services/pedidos.ts';
 import { StatusPedido } from './StatusPedido.tsx';
+import { PedidoPreview } from './PedidoPreview.tsx';
 
 type Props = {
   id: string;
   numPedido: number;
+  modelos: ModeloCatalogo[];
+  tecidos: TecidoCatalogo[];
   onFechar: () => void;
 };
 
-function Peca({ titulo, peca }: { titulo: string; peca: PecaDoPedido }) {
-  return (
-    <div className="detalhe-pedido__peca">
-      <h5 className="detalhe-pedido__peca-titulo">
-        {titulo}: {peca.modelo || '—'}
-      </h5>
-      <p className="texto-suave">Tamanho {peca.tamanho || '—'}</p>
-      {peca.aderecos.length > 0 ? (
-        <ul className="detalhe-pedido__aderecos">
-          {peca.aderecos.map((adereco) => (
-            <li key={adereco.id_adereco}>{adereco.nome}</li>
-          ))}
-        </ul>
-      ) : (
-        <p className="texto-suave">Sem adereços</p>
-      )}
-    </div>
-  );
-}
+const estiloPonto = (cor: string) => ({ '--cor-adereco': cor }) as CSSProperties;
 
-export function DetalhePedidoModal({ id, numPedido, onFechar }: Props) {
+export function DetalhePedidoModal({ id, numPedido, modelos, tecidos, onFechar }: Props) {
   const [pedido, setPedido] = useState<PedidoDetalhe | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
+  const [aderecosCatalogo, setAderecosCatalogo] = useState<AderecoCatalogo[]>([]);
   const botaoFechar = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -71,6 +55,18 @@ export function DetalhePedidoModal({ id, numPedido, onFechar }: Props) {
       ativo = false;
     };
   }, [id]);
+
+  useEffect(() => {
+    let ativo = true;
+    void carregarAderecos()
+      .then((lista) => {
+        if (ativo) setAderecosCatalogo(lista);
+      })
+      .catch(() => undefined);
+    return () => {
+      ativo = false;
+    };
+  }, []);
 
   useEffect(() => {
     const anterior = document.activeElement;
@@ -106,8 +102,10 @@ export function DetalhePedidoModal({ id, numPedido, onFechar }: Props) {
       >
         <header className="modal-pedido__topo">
           <div className="modal-pedido__cabecalho">
-            <p className="modal-pedido__sobretitulo">Detalhes do pedido</p>
-            <h2 id="detalhe-pedido-titulo">Pedido #{numPedido || '—'}</h2>
+            <h2 id="detalhe-pedido-titulo">
+              Pedido #{numPedido || '—'}{' '}
+              <span>• Realizado em {formatarDataPedido(pedido?.data_pedido ?? '')}</span>
+            </h2>
           </div>
           <button
             type="button"
@@ -145,7 +143,10 @@ export function DetalhePedidoModal({ id, numPedido, onFechar }: Props) {
                 </p>
               )}
 
-              <section className="modal-pedido__secao" aria-labelledby="detalhe-resumo">
+              <section
+                className="modal-pedido__secao modal-pedido__secao--resumo"
+                aria-labelledby="detalhe-resumo"
+              >
                 <h3 id="detalhe-resumo" className="modal-pedido__secao-titulo">
                   Resumo
                 </h3>
@@ -229,39 +230,146 @@ export function DetalhePedidoModal({ id, numPedido, onFechar }: Props) {
                   <ol className="detalhe-pedido__conjuntos">
                     {pedido.conjuntos.map((conjunto, indice) => {
                       const foto = conjunto.foto_cliente?.trim();
+                      const modeloCima =
+                        modelos.find(
+                          (modelo) =>
+                            modelo.id === conjunto.cima.id_modelo && modelo.parte === 'CIMA',
+                        ) ?? null;
+                      const modeloBaixo =
+                        modelos.find(
+                          (modelo) =>
+                            modelo.id === conjunto.baixo.id_modelo && modelo.parte === 'BAIXO',
+                        ) ?? null;
+                      const tecido = tecidos.find((item) => item.id === conjunto.id_tecido) ?? null;
+                      const pontos = [
+                        ...conjunto.cima.aderecos.map((ponto, pontoIndice) => ({
+                          ...ponto,
+                          peca: 'CIMA' as const,
+                          chave: `cima-${pontoIndice}`,
+                        })),
+                        ...conjunto.baixo.aderecos.map((ponto, pontoIndice) => ({
+                          ...ponto,
+                          peca: 'BAIXO' as const,
+                          chave: `baixo-${pontoIndice}`,
+                        })),
+                      ]
+                        .map((ponto) => {
+                          const adereco = aderecosCatalogo.find(
+                            (item) => item.id === ponto.id_adereco,
+                          );
+                          const indiceCor = aderecosCatalogo.findIndex(
+                            (item) => item.id === ponto.id_adereco,
+                          );
+                          return adereco
+                            ? {
+                                id: ponto.chave,
+                                adereco,
+                                cor: coresDosAderecos[
+                                  (indiceCor < 0 ? 0 : indiceCor) % coresDosAderecos.length
+                                ],
+                                peca: ponto.peca,
+                                x: ponto.coordenada_x,
+                                y: ponto.coordenada_y,
+                              }
+                            : null;
+                        })
+                        .filter((ponto) => ponto !== null);
+                      const aderecosDoConjunto = [
+                        ...conjunto.cima.aderecos,
+                        ...conjunto.baixo.aderecos,
+                      ].reduce<{ id: string; nome: string; cor: string; quantidade: number }[]>(
+                        (lista, aplicado) => {
+                          const adereco = aderecosCatalogo.find(
+                            (item) => item.id === aplicado.id_adereco,
+                          );
+                          const existente = lista.find((item) => item.id === aplicado.id_adereco);
+                          if (existente) existente.quantidade += 1;
+                          else {
+                            const indiceCor = aderecosCatalogo.findIndex(
+                              (item) => item.id === aplicado.id_adereco,
+                            );
+                            lista.push({
+                              id: aplicado.id_adereco,
+                              nome: adereco?.nome ?? 'Adereço indisponível',
+                              cor: coresDosAderecos[
+                                (indiceCor < 0 ? 0 : indiceCor) % coresDosAderecos.length
+                              ],
+                              quantidade: 1,
+                            });
+                          }
+                          return lista;
+                        },
+                        [],
+                      );
+                      const totalPontos =
+                        conjunto.cima.aderecos.length + conjunto.baixo.aderecos.length;
                       return (
                         <li className="cartao detalhe-pedido__conjunto" key={conjunto.id}>
                           <div className="detalhe-pedido__conjunto-topo">
-                            <h4>Conjunto {indice + 1}</h4>
+                            <h4>
+                              Conjunto #{indice + 1}:{' '}
+                              {conjunto.cima.modelo || 'Modelo não informado'} +{' '}
+                              {conjunto.baixo.modelo || 'Modelo não informado'}
+                            </h4>
                             <strong>{formatarMoeda(conjunto.preco)}</strong>
                           </div>
-                          <div className="detalhe-linha">
-                            <span className="detalhe-linha__rotulo">Tecido</span>
-                            <span className="detalhe-linha__valor">{conjunto.tecido || '—'}</span>
+                          <div className="detalhe-pedido__modelo">
+                            <PedidoPreview
+                              modeloCima={modeloCima}
+                              modeloBaixo={modeloBaixo}
+                              tecido={tecido}
+                              pontos={pontos}
+                              compacto
+                            />
                           </div>
-                          {conjunto.observacao?.trim() && (
-                            <div className="detalhe-linha">
-                              <span className="detalhe-linha__rotulo">Observação</span>
-                              <span className="detalhe-linha__valor">{conjunto.observacao}</span>
+                          {foto && /^(https?:\/\/|data:image\/|\/)/i.test(foto) ? (
+                            <img
+                              className="detalhe-pedido__foto-referencia"
+                              src={urlDaImagemCatalogo(foto)}
+                              alt={`Foto de referência do conjunto ${indice + 1}`}
+                              loading="lazy"
+                            />
+                          ) : (
+                            <div className="detalhe-pedido__foto-vazia">
+                              <span>Foto de referência</span>
+                              <p>
+                                {foto
+                                  ? `Arquivo: ${foto}`
+                                  : 'Nenhuma foto de referência registrada.'}
+                              </p>
                             </div>
                           )}
-                          {foto &&
-                            (/^(https?:\/\/|data:image\/|\/)/i.test(foto) ? (
-                              <img
-                                className="detalhe-pedido__foto"
-                                src={foto}
-                                alt={`Foto de referência do conjunto ${indice + 1}`}
-                                loading="lazy"
-                              />
+                          <div className="detalhe-pedido__informacoes-conjunto">
+                            <p>
+                              <strong>Malha:</strong> {conjunto.tecido || '—'}
+                            </p>
+                            <p>
+                              <strong>Tamanhos:</strong> Topo {conjunto.cima.tamanho || '—'} |
+                              Calcinha {conjunto.baixo.tamanho || '—'}
+                            </p>
+                            <p>
+                              <strong>Observações de tamanho:</strong>{' '}
+                              {conjunto.observacao?.trim() || 'Nenhuma observação registrada.'}
+                            </p>
+                          </div>
+                          <div className="detalhe-pedido__aderecos-aplicados">
+                            <p>Locais de aplicação dos adereços ({totalPontos} pontos):</p>
+                            {aderecosDoConjunto.length ? (
+                              <ul>
+                                {aderecosDoConjunto.map((adereco) => (
+                                  <li key={adereco.id} style={estiloPonto(adereco.cor)}>
+                                    <span
+                                      className="detalhe-pedido__adereco-bolinha"
+                                      aria-hidden="true"
+                                    />
+                                    {adereco.nome}
+                                    {adereco.quantidade > 1 ? ` (${adereco.quantidade})` : ''}
+                                  </li>
+                                ))}
+                              </ul>
                             ) : (
-                              <div className="detalhe-linha">
-                                <span className="detalhe-linha__rotulo">Foto de referência</span>
-                                <span className="detalhe-linha__valor">{foto}</span>
-                              </div>
-                            ))}
-                          <div className="detalhe-pedido__pecas">
-                            <Peca titulo="Topo" peca={conjunto.cima} />
-                            <Peca titulo="Calcinha" peca={conjunto.baixo} />
+                              <span className="texto-suave">Nenhum adereço aplicado.</span>
+                            )}
                           </div>
                         </li>
                       );
@@ -270,28 +378,17 @@ export function DetalhePedidoModal({ id, numPedido, onFechar }: Props) {
                 )}
               </section>
 
-              <section className="modal-pedido__secao" aria-labelledby="detalhe-historico">
-                <h3 id="detalhe-historico" className="modal-pedido__secao-titulo">
-                  Histórico de status
-                </h3>
-                {pedido.historico.length === 0 ? (
-                  <p className="texto-suave">Nenhuma mudança de status registrada.</p>
-                ) : (
-                  <ol className="detalhe-pedido__historico">
-                    {pedido.historico.map((item, indice) => (
-                      <li key={`${item.status}-${item.data_mudanca}-${indice}`}>
-                        <div className="detalhe-pedido__historico-topo">
-                          <StatusPedido status={item.status} />
-                          <time dateTime={item.data_mudanca}>
-                            {formatarDataHoraPedido(item.data_mudanca)}
-                          </time>
-                        </div>
-                        {item.motivo?.trim() && <p className="texto-suave">{item.motivo}</p>}
-                      </li>
-                    ))}
-                  </ol>
-                )}
-              </section>
+              <footer className="modal-pedido__subtotal" aria-label="Subtotal dos conjuntos">
+                <span>Subtotal</span>
+                <strong>
+                  {formatarMoeda(
+                    pedido.conjuntos.reduce(
+                      (subtotal, conjunto) => subtotal + Number(conjunto.preco),
+                      0,
+                    ),
+                  )}
+                </strong>
+              </footer>
             </>
           )}
         </div>
