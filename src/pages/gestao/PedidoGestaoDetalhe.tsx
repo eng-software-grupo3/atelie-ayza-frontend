@@ -9,7 +9,7 @@ import {
 import { Link, useParams } from 'react-router-dom';
 import { PedidoPreview } from '../../components/PedidoPreview.tsx';
 import { StatusPedido } from '../../components/StatusPedido.tsx';
-import { formatarMoeda } from '../../data/pedido.ts';
+import { coresDosAderecos, formatarMoeda, type PontoAdereco } from '../../data/pedido.ts';
 import { formatarDataEntrega } from '../../data/statusPedido.ts';
 import { ErroApi, type ItemEstoqueErroApi } from '../../services/api.ts';
 import { urlDaImagemCatalogo } from '../../services/catalogo.ts';
@@ -412,6 +412,56 @@ export function PedidoGestaoDetalhe() {
                 {pedido.conjuntos.map((conjunto, indice) => {
                   const fotoReferencia = conjunto.foto_cliente?.trim();
                   const aderecos = [...conjunto.cima.aderecos, ...conjunto.baixo.aderecos];
+                  const corDoAdereco = (idAdereco: string) => {
+                    const indice = aderecos.findIndex(
+                      (adereco) => adereco.id_adereco === idAdereco,
+                    );
+                    return coresDosAderecos[
+                      (indice < 0 ? 0 : indice) % coresDosAderecos.length
+                    ];
+                  };
+                  const pontos: PontoAdereco[] = [
+                    ...conjunto.cima.aderecos.map((adereco, indice) => ({
+                      id: `cima-${adereco.id_adereco}-${indice}`,
+                      adereco: {
+                        id: adereco.id_adereco,
+                        nome: adereco.nome,
+                        foto: adereco.foto,
+                        preco: 0,
+                      },
+                      cor: corDoAdereco(adereco.id_adereco),
+                      peca: 'CIMA' as const,
+                      x: adereco.coordenada_x,
+                      y: adereco.coordenada_y,
+                    })),
+                    ...conjunto.baixo.aderecos.map((adereco, indice) => ({
+                      id: `baixo-${adereco.id_adereco}-${indice}`,
+                      adereco: {
+                        id: adereco.id_adereco,
+                        nome: adereco.nome,
+                        foto: adereco.foto,
+                        preco: 0,
+                      },
+                      cor: corDoAdereco(adereco.id_adereco),
+                      peca: 'BAIXO' as const,
+                      x: adereco.coordenada_x,
+                      y: adereco.coordenada_y,
+                    })),
+                  ];
+                  const resumoAderecos = aderecos.reduce<
+                    { id: string; nome: string; quantidade: number }[]
+                  >((resumo, adereco) => {
+                    const existente = resumo.find((item) => item.id === adereco.id_adereco);
+                    if (existente) existente.quantidade += 1;
+                    else {
+                      resumo.push({
+                        id: adereco.id_adereco,
+                        nome: adereco.nome,
+                        quantidade: 1,
+                      });
+                    }
+                    return resumo;
+                  }, []);
 
                   return (
                     <li className="gestao-conjunto cartao" key={conjunto.id}>
@@ -425,6 +475,7 @@ export function PedidoGestaoDetalhe() {
                         modeloCima={conjunto.cima.modelo}
                         modeloBaixo={conjunto.baixo.modelo}
                         tecido={{ foto: conjunto.tecido.foto }}
+                        pontos={pontos}
                         compacto
                       />
                       {fotoReferencia && (
@@ -448,20 +499,14 @@ export function PedidoGestaoDetalhe() {
                           Tamanhos: Top {conjunto.cima.tamanho} | Calcinha {conjunto.baixo.tamanho}
                         </p>
                         <div className="gestao-conjunto__locais">
-                          <p>Locais de Aplicação dos Adereços ({aderecos.length} pontos):</p>
-                          {aderecos.length ? (
-                            <ul className="gestao-conjunto__aderecos">
-                              {aderecos.map((adereco, ponto) => (
-                                <li key={`${adereco.id_adereco}-${ponto}`}>
-                                  Ponto #{ponto + 1}: {adereco.nome} (Posição: X{' '}
-                                  {Math.round(adereco.coordenada_x * 100)}%, Y{' '}
-                                  {Math.round(adereco.coordenada_y * 100)}%)
-                                </li>
-                              ))}
-                            </ul>
-                          ) : (
-                            <p>Sem adereços</p>
-                          )}
+                          <p>
+                            <strong>Adereços aplicados ({aderecos.length} pontos):</strong>{' '}
+                            {resumoAderecos.length
+                              ? resumoAderecos
+                                  .map((adereco) => `${adereco.nome} (${adereco.quantidade})`)
+                                  .join(', ')
+                              : 'Sem adereços'}
+                          </p>
                         </div>
                         {conjunto.observacao?.trim() && (
                           <p>Obs Medidas: &quot;{conjunto.observacao.trim()}&quot;</p>
