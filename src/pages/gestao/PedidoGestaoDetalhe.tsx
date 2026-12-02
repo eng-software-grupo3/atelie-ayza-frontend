@@ -36,6 +36,11 @@ function formatarTelefone(telefone: string): string {
   return telefone;
 }
 
+function telefoneParaWhatsApp(telefone: string): string {
+  const numeros = telefone.replace(/\D/g, '');
+  return numeros.startsWith('55') ? numeros : `55${numeros}`;
+}
+
 function calcularDespacho(entrega: string, prazoDias: number): string {
   const data = /^\d{4}-\d{2}-\d{2}$/.test(entrega)
     ? new Date(`${entrega}T12:00:00`)
@@ -334,9 +339,6 @@ export function PedidoGestaoDetalhe() {
         <Link to="/gestao/pedidos">‹ Voltar</Link>
         {pedido && (
           <>
-            <span className="gestao-pedido-detalhe__titulo">
-              Pedido #{pedido.num_pedido} • {pedido.cliente.nome}
-            </span>
             <StatusPedido
               status={pedido.status}
               rotulo={
@@ -376,15 +378,24 @@ export function PedidoGestaoDetalhe() {
           >
             <div className="gestao-detalhe-cliente__topo">
               <div>
+                <h2 className="gestao-detalhe-cliente__pedido-numero">
+                  Pedido {pedido.num_pedido}
+                </h2>
                 <h1 id="gestao-cliente-titulo">{pedido.cliente.nome}</h1>
                 <p>Contato: {formatarTelefone(pedido.telefone)}</p>
               </div>
-              <button type="button" className="gestao-detalhe-cliente__whatsapp">
+              <a
+                className="gestao-detalhe-cliente__whatsapp"
+                href={`https://wa.me/${telefoneParaWhatsApp(pedido.telefone)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Conversar com ${pedido.cliente.nome} pelo WhatsApp`}
+              >
                 <svg viewBox="0 0 16 16" aria-hidden="true">
                   <path d="M8 1.1a6.3 6.3 0 0 0-5.4 9.55L1.7 14.4l3.9-1a6.4 6.4 0 1 0 2.4-12.3Zm0 11.5c-.8 0-1.6-.2-2.3-.6l-.3-.2-2.3.6.6-2.2-.2-.3A5.2 5.2 0 1 1 8 12.6Zm2.9-3.9c-.2-.1-1-.5-1.2-.5s-.3-.1-.4.1-.5.5-.6.6-.2.1-.4 0a4.2 4.2 0 0 1-1.2-.7 4.7 4.7 0 0 1-.8-1c-.1-.2 0-.3.1-.4l.3-.3.2-.3v-.3l-.5-1.2c-.1-.3-.3-.3-.4-.3h-.4c-.1 0-.3 0-.5.2s-.6.6-.6 1.4.6 1.5.7 1.6a5.8 5.8 0 0 0 2.3 2c1.4.6 1.9.7 2.2.6.4-.1 1-.4 1.1-.8s.1-.7.1-.8 0-.1-.2-.2Z" />
                 </svg>
                 WhatsApp
-              </button>
+              </a>
             </div>
             <p>{enderecoCompleto(pedido)}</p>
             <dl className="gestao-detalhe-cliente__datas">
@@ -467,7 +478,7 @@ export function PedidoGestaoDetalhe() {
                     <li className="gestao-conjunto cartao" key={conjunto.id}>
                       <div className="gestao-conjunto__cabecalho">
                         <h3>
-                          Conjunto #{indice + 1}: {conjunto.cima.modelo.nome} +{' '}
+                          Conjunto {indice + 1}: {conjunto.cima.modelo.nome} +{' '}
                           {conjunto.baixo.modelo.nome}
                         </h3>
                       </div>
@@ -492,24 +503,44 @@ export function PedidoGestaoDetalhe() {
                         </button>
                       )}
                       <div className="gestao-conjunto__producao">
-                        <p>
-                          Malha: <strong>{conjunto.tecido.nome}</strong>
-                        </p>
-                        <p>
-                          Tamanhos: Top {conjunto.cima.tamanho} | Calcinha {conjunto.baixo.tamanho}
-                        </p>
-                        <div className="gestao-conjunto__locais">
+                        <div className="detalhe-especificacoes__linha">
                           <p>
-                            <strong>Adereços aplicados ({aderecos.length} pontos):</strong>{' '}
-                            {resumoAderecos.length
-                              ? resumoAderecos
-                                  .map((adereco) => `${adereco.nome} (${adereco.quantidade})`)
-                                  .join(', ')
-                              : 'Sem adereços'}
+                            <strong>Malha:</strong>
+                            <span>{conjunto.tecido.nome}</span>
+                          </p>
+                          <p>
+                            <strong>Tamanhos:</strong>
+                            <span>
+                              Top {conjunto.cima.tamanho} | Calcinha {conjunto.baixo.tamanho}
+                            </span>
                           </p>
                         </div>
+                        <div className="gestao-conjunto__locais">
+                          <p>
+                            <strong>Adereços aplicados ({aderecos.length} pontos):</strong>
+                          </p>
+                          {resumoAderecos.length ? (
+                            <ul>
+                                {resumoAderecos.map((adereco) => (
+                                  <li key={adereco.id}>
+                                    <span
+                                      className="detalhe-adereco-cor"
+                                      style={{ backgroundColor: corDoAdereco(adereco.id) }}
+                                      aria-hidden="true"
+                                    />
+                                    {adereco.nome} ({adereco.quantidade})
+                                  </li>
+                                ))}
+                            </ul>
+                          ) : (
+                            <p>Sem adereços</p>
+                          )}
+                        </div>
                         {conjunto.observacao?.trim() && (
-                          <p>Obs Medidas: &quot;{conjunto.observacao.trim()}&quot;</p>
+                          <p>
+                            <strong>Obs Medidas:</strong>
+                            <span>&quot;{conjunto.observacao.trim()}&quot;</span>
+                          </p>
                         )}
                       </div>
                     </li>

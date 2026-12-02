@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { PedidoPreview } from '../../components/PedidoPreview.tsx';
 import { StatusPedido } from '../../components/StatusPedido.tsx';
 import { formatarMoeda } from '../../data/pedido.ts';
@@ -42,6 +42,7 @@ function urlDaFoto(foto: string | null | undefined): string | null {
 }
 
 function PedidoCardGestao({ pedido }: { pedido: PedidoGestaoResumo }) {
+  const navegar = useNavigate();
   const [detalhe, setDetalhe] = useState<PedidoGestaoDetalhe | null>(null);
   const [erroPrevia, setErroPrevia] = useState(false);
   const [fotoAmpliada, setFotoAmpliada] = useState(false);
@@ -73,10 +74,26 @@ function PedidoCardGestao({ pedido }: { pedido: PedidoGestaoResumo }) {
   const foto = urlDaFoto(conjunto?.foto_cliente);
 
   return (
-    <article className="gestao-pedido-card">
+    <article
+      className="gestao-pedido-card gestao-pedido-card--clicavel"
+      role="link"
+      tabIndex={0}
+      aria-label={`Ver detalhes do pedido ${pedido.num_pedido}, de ${pedido.cliente.nome}`}
+      onClick={(evento) => {
+        if ((evento.target as HTMLElement).closest('button, a, input, select, textarea')) return;
+        navegar(`/gestao/pedidos/${encodeURIComponent(pedido.id)}`);
+      }}
+      onKeyDown={(evento) => {
+        if (evento.target !== evento.currentTarget) return;
+        if (evento.key === 'Enter' || evento.key === ' ') {
+          evento.preventDefault();
+          navegar(`/gestao/pedidos/${encodeURIComponent(pedido.id)}`);
+        }
+      }}
+    >
       <header className="gestao-pedido-card__principal">
         <h2>
-          Pedido #{pedido.num_pedido} <span>• {pedido.cliente.nome}</span>
+          Pedido {pedido.num_pedido} <span>• {pedido.cliente.nome}</span>
         </h2>
         <StatusPedido status={pedido.status} />
       </header>

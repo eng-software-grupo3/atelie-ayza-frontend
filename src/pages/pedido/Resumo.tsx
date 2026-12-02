@@ -113,7 +113,7 @@ export function CardConjuntoResumo({
   return (
     <article className="resumo-conjunto">
       <header className="resumo-conjunto__cabecalho">
-        <h2>Conjunto #{numero}</h2>
+        <h2>Conjunto {numero}</h2>
         <strong>{formatarCentavos(precoCentavos)}</strong>
         <button className="botao botao--secundario botao--pequeno" type="button" onClick={onAlterar}>
           Alterar

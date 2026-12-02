@@ -838,7 +838,7 @@ export function Entrega() {
               ✓
             </span>
             <p className="entrega__confirmacao-sobretitulo">Pedido recebido com sucesso</p>
-            <h2 id="pedido-confirmado-titulo">Pedido #{pedidoConfirmado.num_pedido} confirmado!</h2>
+            <h2 id="pedido-confirmado-titulo">Pedido {pedidoConfirmado.num_pedido} confirmado!</h2>
             <p>
               Seu pedido foi enviado para análise. Você poderá acompanhar as próximas atualizações
               na área de pedidos.

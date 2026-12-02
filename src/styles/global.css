@@ -3542,8 +3542,7 @@ input[type='number']::-webkit-outer-spin-button {
   overflow-x: auto;
   margin-left: calc(-1 * var(--espaco-lateral));
   margin-right: calc(-1 * var(--espaco-lateral));
-  padding: 0 max(0px, env(safe-area-inset-right)) 8px
-    max(var(--espaco-lateral), env(safe-area-inset-left));
+  padding: 0 max(0px, env(safe-area-inset-right)) 8px max(var(--espaco-lateral), env(safe-area-inset-left));
   border-bottom: 1px solid var(--cor-destaque);
   overscroll-behavior-x: contain;
   scrollbar-color: var(--cor-destaque) var(--cor-rosa-claro);
@@ -4406,7 +4405,7 @@ input[type='number']::-webkit-outer-spin-button {
   display: grid;
   width: calc(100% + var(--espaco-lateral) + var(--espaco-lateral));
   min-height: 56px;
-  grid-template-columns: minmax(0, 1fr) minmax(0, max-content) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, max-content);
   align-items: center;
   gap: 12px;
   margin-inline: calc(-1 * var(--espaco-lateral));
@@ -4435,7 +4434,7 @@ input[type='number']::-webkit-outer-spin-button {
 }
 
 .gestao-pedido-detalhe__navegacao > .status-badge {
-  grid-column: 3;
+  grid-column: 2;
   justify-self: end;
   min-height: 40px;
   padding: 8px 16px;
@@ -4451,6 +4450,16 @@ input[type='number']::-webkit-outer-spin-button {
 .gestao-detalhe-cliente {
   display: grid;
   gap: 8px;
+}
+
+.gestao-detalhe-cliente__pedido-numero {
+  margin: 0;
+  color: #171412;
+  font-size: 20px;
+}
+
+.gestao-detalhe-cliente__whatsapp {
+  align-self: flex-start;
 }
 
 .gestao-detalhe-cliente__topo {
@@ -4482,6 +4491,8 @@ input[type='number']::-webkit-outer-spin-button {
   color: var(--cor-texto-forte);
   font-size: 16px;
   font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
 }
 
 .gestao-detalhe-cliente__whatsapp svg {
@@ -4763,7 +4774,17 @@ input[type='number']::-webkit-outer-spin-button {
 .gestao-conjunto {
   display: grid;
   width: 100%;
+  min-width: 0;
   gap: 12px;
+}
+
+.gestao-pedido-card--clicavel {
+  cursor: pointer;
+}
+
+.gestao-pedido-card--clicavel:focus-visible {
+  outline: 2px solid var(--cor-destaque);
+  outline-offset: 3px;
 }
 
 .gestao-conjunto__cabecalho h3 {
@@ -4784,6 +4805,7 @@ input[type='number']::-webkit-outer-spin-button {
 .detalhe-pedido__conjunto {
   align-self: center;
   width: min(100%, 620px);
+  min-width: 0;
   margin-inline: auto;
   gap: 8px;
   padding: 12px 14px;
@@ -4805,6 +4827,7 @@ input[type='number']::-webkit-outer-spin-button {
   color: var(--cor-titulo);
   font-size: 14px;
   line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 
 .detalhe-pedido__conjunto-topo strong {
@@ -4832,6 +4855,7 @@ input[type='number']::-webkit-outer-spin-button {
 
 .gestao-conjunto__producao {
   display: grid;
+  min-width: 0;
   gap: 10px;
   padding: 14px;
   border: 1px solid var(--cor-destaque);
@@ -4839,6 +4863,54 @@ input[type='number']::-webkit-outer-spin-button {
   background: var(--cor-rosa-claro);
   color: var(--cor-texto-forte);
   font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.gestao-conjunto__producao p,
+.detalhe-pedido__informacoes-conjunto p {
+  display: grid;
+  gap: 2px;
+  font-weight: 400;
+}
+
+.gestao-conjunto__producao strong,
+.detalhe-pedido__informacoes-conjunto strong {
+  font-weight: 700;
+}
+
+.detalhe-especificacoes__linha {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.gestao-conjunto__locais ul,
+.detalhe-pedido__aderecos-aplicados ul {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding-left: 20px;
+  overflow-wrap: anywhere;
+}
+
+.gestao-conjunto__locais li,
+.detalhe-pedido__aderecos-aplicados li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.detalhe-adereco-cor {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  flex: 0 0 10px;
+  border: 1px solid rgba(35, 25, 22, 0.28);
+  border-radius: 50%;
+}
+
+.gestao-conjunto__locais > p:not(:first-child) {
+  margin: 0;
 }
 
 .gestao-conjunto__locais {
@@ -4976,6 +5048,7 @@ input[type='number']::-webkit-outer-spin-button {
 
 .detalhe-pedido__informacoes-conjunto {
   display: grid;
+  min-width: 0;
   gap: 3px;
   padding: 9px 10px;
   border: 1px solid #b47c6b;
@@ -4987,11 +5060,13 @@ input[type='number']::-webkit-outer-spin-button {
 }
 
 .detalhe-pedido__aderecos-aplicados {
+  min-width: 0;
   padding: 8px 10px;
   border: 1px solid #b47c6b;
   border-radius: 10px;
   background: #ffeee5;
   font-size: 11px;
+  overflow-wrap: anywhere;
 }
 
 .detalhe-pedido__aderecos-aplicados > p {

@@ -101,7 +101,7 @@ export function DetalhePedidoModal({ id, numPedido, modelos, tecidos, onFechar }
         <header className="modal-pedido__topo">
           <div className="modal-pedido__cabecalho">
             <h2 id="detalhe-pedido-titulo">
-              Pedido #{numPedido || '—'}{' '}
+              Pedido {numPedido || '—'}{' '}
               <span>• Realizado em {formatarDataPedido(pedido?.data_pedido ?? '')}</span>
             </h2>
           </div>
@@ -293,16 +293,13 @@ export function DetalhePedidoModal({ id, numPedido, modelos, tecidos, onFechar }
                         },
                         [],
                       );
-                      const resumoAderecos = aderecosDoConjunto
-                        .map((adereco) => `${adereco.nome} (${adereco.quantidade})`)
-                        .join(', ');
                       const totalPontos =
                         conjunto.cima.aderecos.length + conjunto.baixo.aderecos.length;
                       return (
                         <li className="cartao detalhe-pedido__conjunto" key={conjunto.id}>
                           <div className="detalhe-pedido__conjunto-topo">
                             <h4>
-                              Conjunto #{indice + 1}:{' '}
+                              Conjunto {indice + 1}:{' '}
                               {conjunto.cima.modelo || 'Modelo não informado'} +{' '}
                               {conjunto.baixo.modelo || 'Modelo não informado'}
                             </h4>
@@ -335,23 +332,56 @@ export function DetalhePedidoModal({ id, numPedido, modelos, tecidos, onFechar }
                             </div>
                           )}
                           <div className="detalhe-pedido__informacoes-conjunto">
+                            <div className="detalhe-especificacoes__linha">
+                              <p>
+                                <strong>Malha:</strong>
+                                <span>{conjunto.tecido || '—'}</span>
+                              </p>
+                              <p>
+                                <strong>Tamanhos:</strong>
+                                <span>
+                                  Topo {conjunto.cima.tamanho || '—'} | Calcinha{' '}
+                                  {conjunto.baixo.tamanho || '—'}
+                                </span>
+                              </p>
+                            </div>
                             <p>
-                              <strong>Malha:</strong> {conjunto.tecido || '—'}
-                            </p>
-                            <p>
-                              <strong>Tamanhos:</strong> Topo {conjunto.cima.tamanho || '—'} |
-                              Calcinha {conjunto.baixo.tamanho || '—'}
-                            </p>
-                            <p>
-                              <strong>Observações de tamanho:</strong>{' '}
-                              {conjunto.observacao?.trim() || 'Nenhuma observação registrada.'}
+                              <strong>Observações de tamanho:</strong>
+                              <span>
+                                {conjunto.observacao?.trim() || 'Nenhuma observação registrada.'}
+                              </span>
                             </p>
                           </div>
                           <div className="detalhe-pedido__aderecos-aplicados">
                             <p>
-                              <strong>Adereços aplicados ({totalPontos} pontos):</strong>{' '}
-                              {resumoAderecos || 'Nenhum adereço aplicado.'}
+                              <strong>Adereços aplicados ({totalPontos} pontos):</strong>
                             </p>
+                            {aderecosDoConjunto.length ? (
+                              <ul>
+                                {aderecosDoConjunto.map((adereco) => (
+                                  <li key={adereco.id}>
+                                    <span
+                                      className="detalhe-adereco-cor"
+                                      style={{
+                                        backgroundColor:
+                                          coresDosAderecos[
+                                            Math.max(
+                                              0,
+                                              aderecosCatalogo.findIndex(
+                                                (item) => item.id === adereco.id,
+                                              ),
+                                            ) % coresDosAderecos.length
+                                          ],
+                                      }}
+                                      aria-hidden="true"
+                                    />
+                                    {adereco.nome} ({adereco.quantidade})
+                                  </li>
+                                ))}
+                              </ul>
+                            ) : (
+                              <p>Nenhum adereço aplicado.</p>
+                            )}
                           </div>
                         </li>
                       );
