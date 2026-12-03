@@ -204,6 +204,10 @@ export type PedidoAcaoGestao = {
   motivo_recusa_cancelamento: string | null;
 };
 
+export type PedidoCanceladoGestao = PedidoAcaoGestao & {
+  mensagemWhatsApp: string;
+};
+
 export function aceitarPedidoGestao(id: string): Promise<PedidoAcaoGestao> {
   return apiJson<PedidoAcaoGestao>(`/api/gestao/pedidos/${encodeURIComponent(id)}/aceitar`, {
     method: 'PATCH',
@@ -214,6 +218,25 @@ export function recusarPedidoGestao(id: string, motivo: string): Promise<PedidoA
   return apiJson<PedidoAcaoGestao>(`/api/gestao/pedidos/${encodeURIComponent(id)}/recusar`, {
     method: 'PATCH',
     body: JSON.stringify({ motivo }),
+  });
+}
+
+export function avancarPedidoGestao(id: string): Promise<void> {
+  return apiJson<void>(`/api/gestao/pedidos/${encodeURIComponent(id)}/avancar`, {
+    method: 'POST',
+  });
+}
+
+export function concluirPedidoGestao(id: string): Promise<PedidoAcaoGestao> {
+  return apiJson<PedidoAcaoGestao>(`/api/gestao/pedidos/${encodeURIComponent(id)}/concluir`, {
+    method: 'POST',
+  });
+}
+
+export function cancelarPedidoGestao(id: string, motivo: string): Promise<PedidoCanceladoGestao> {
+  return apiJson<PedidoCanceladoGestao>(`/api/gestao/pedidos/${encodeURIComponent(id)}/cancelar`, {
+    method: 'POST',
+    body: JSON.stringify({ motivo, confirmado: true }),
   });
 }
 

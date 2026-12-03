@@ -15,12 +15,15 @@ import { ErroApi, type ItemEstoqueErroApi } from '../../services/api.ts';
 import { urlDaImagemCatalogo } from '../../services/catalogo.ts';
 import {
   aceitarPedidoGestao,
+  avancarPedidoGestao,
   buscarPedidoGestao,
+  cancelarPedidoGestao,
+  concluirPedidoGestao,
   recusarPedidoGestao,
   type PedidoGestaoDetalhe as PedidoGestao,
 } from '../../services/pedidos.ts';
 
-type AcaoPedido = 'recusar' | null;
+type AcaoPedido = 'recusar' | 'cancelar' | null;
 type ErroAcao = {
   mensagem: string;
   estoqueInsuficiente: boolean;
@@ -91,6 +94,13 @@ const MOTIVOS_RECUSA = [
   '1ª parcela (sinal) não foi paga no prazo',
   'Cliente solicitou o cancelamento',
 ] as const;
+
+const ROTULOS_AVANCO: Record<string, string> = {
+  esperando_1_pag: 'Confirmar 1º Pagamento',
+  em_producao: 'Aguardar 2º Pag.',
+  esperando_2_pag: 'Confirmar 2º Pagamento',
+  enviado: 'Concluir pedido',
+};
 
 function SeletorMotivoRecusa({
   value,
@@ -232,6 +242,10 @@ export function PedidoGestaoDetalhe() {
   const [motivoRecusa, setMotivoRecusa] = useState('');
   const [erroAcao, setErroAcao] = useState<ErroAcao>(null);
   const [salvandoAcao, setSalvandoAcao] = useState(false);
+  const [mensagemCancelamento, setMensagemCancelamento] = useState<{
+    pedidoId: string;
+    texto: string;
+  } | null>(null);
   const [resultado, setResultado] = useState<{
     chave: string;
     pedido: PedidoGestao;
@@ -242,6 +256,8 @@ export function PedidoGestaoDetalhe() {
   const pedido = resultado?.chave === chaveConsulta ? resultado.pedido : null;
   const erroAtual = erro?.chave === chaveConsulta ? erro.mensagem : null;
   const carregando = !pedido && !erroAtual;
+  const mensagemCancelamentoAtual =
+    mensagemCancelamento?.pedidoId === id ? mensagemCancelamento.texto : null;
 
   useEffect(() => {
     if (!acao) return;
@@ -282,10 +298,11 @@ export function PedidoGestaoDetalhe() {
     };
   }, [chaveConsulta, id]);
 
-  function abrirAcao() {
+  function abrirAcao(tipo: Exclude<AcaoPedido, null>) {
     setErroAcao(null);
     setMotivoRecusa('');
-    setAcao('recusar');
+    setMensagemCancelamento(null);
+    setAcao(tipo);
   }
 
   async function confirmarAceite() {
@@ -294,6 +311,20 @@ export function PedidoGestaoDetalhe() {
     try {
       await aceitarPedidoGestao(id);
       setAcao(null);
+      setTentativa((atual) => atual + 1);
+    } catch (erro: unknown) {
+      setErroAcao(erroDaAcao(erro));
+    } finally {
+      setSalvandoAcao(false);
+    }
+  }
+
+  async function confirmarAvanco(status: string) {
+    setErroAcao(null);
+    setSalvandoAcao(true);
+    try {
+      if (status === 'enviado') await concluirPedidoGestao(id);
+      else await avancarPedidoGestao(id);
       setTentativa((atual) => atual + 1);
     } catch (erro: unknown) {
       setErroAcao(erroDaAcao(erro));
@@ -327,6 +358,35 @@ export function PedidoGestaoDetalhe() {
     }
   }
 
+  async function confirmarCancelamento(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault();
+    const motivo = motivoRecusa.trim();
+    if (!motivo) {
+      setErroAcao({
+        mensagem: 'Informe o motivo do cancelamento.',
+        estoqueInsuficiente: false,
+        itens: [],
+      });
+      return;
+    }
+
+    setErroAcao(null);
+    setSalvandoAcao(true);
+    try {
+      const resultadoCancelamento = await cancelarPedidoGestao(id, motivo);
+      setMensagemCancelamento({
+        pedidoId: id,
+        texto: resultadoCancelamento.mensagemWhatsApp,
+      });
+      setAcao(null);
+      setTentativa((atual) => atual + 1);
+    } catch (erro: unknown) {
+      setErroAcao(erroDaAcao(erro));
+    } finally {
+      setSalvandoAcao(false);
+    }
+  }
+
   function fecharAcao() {
     if (salvandoAcao) return;
     setAcao(null);
@@ -338,20 +398,18 @@ export function PedidoGestaoDetalhe() {
       <div className="gestao-pedido-detalhe__navegacao">
         <Link to="/gestao/pedidos">‹ Voltar</Link>
         {pedido && (
-          <>
-            <StatusPedido
-              status={pedido.status}
-              rotulo={
-                pedido.status === 'em_analise'
-                  ? 'Análise'
-                  : pedido.status === 'esperando_1_pag'
-                    ? 'Esp. 1º pag.'
-                    : pedido.status === 'esperando_2_pag'
-                      ? 'Esp. 2º pag.'
-                      : undefined
-              }
-            />
-          </>
+          <StatusPedido
+            status={pedido.status}
+            rotulo={
+              pedido.status === 'em_analise'
+                ? 'Análise'
+                : pedido.status === 'esperando_1_pag'
+                  ? 'Esp. 1º pag.'
+                  : pedido.status === 'esperando_2_pag'
+                    ? 'Esp. 2º pag.'
+                    : undefined
+            }
+          />
         )}
       </div>
 
@@ -378,9 +436,6 @@ export function PedidoGestaoDetalhe() {
           >
             <div className="gestao-detalhe-cliente__topo">
               <div>
-                <h2 className="gestao-detalhe-cliente__pedido-numero">
-                  Pedido {pedido.num_pedido}
-                </h2>
                 <h1 id="gestao-cliente-titulo">{pedido.cliente.nome}</h1>
                 <p>Contato: {formatarTelefone(pedido.telefone)}</p>
               </div>
@@ -558,7 +613,7 @@ export function PedidoGestaoDetalhe() {
                 type="button"
                 className="gestao-pedido-detalhe__acao gestao-pedido-detalhe__acao--recusar"
                 disabled={salvandoAcao}
-                onClick={abrirAcao}
+                onClick={() => abrirAcao('recusar')}
               >
                 <span aria-hidden="true">×</span>
                 Recusar
@@ -573,26 +628,36 @@ export function PedidoGestaoDetalhe() {
                 {salvandoAcao ? 'Aceitando…' : 'Aceitar'}
               </button>
             </div>
-          ) : pedido.status === 'esperando_1_pag' ? (
-            <div className="gestao-pedido-detalhe__acoes" role="group" aria-label="Ações do pedido">
-              <button
-                type="button"
-                className="gestao-pedido-detalhe__acao gestao-pedido-detalhe__acao--recusar"
-              >
-                <span aria-hidden="true">×</span>
-                Cancelar
-              </button>
+          ) : ROTULOS_AVANCO[pedido.status] ? (
+            <div
+              className={`gestao-pedido-detalhe__acoes${pedido.status === 'enviado' ? ' gestao-pedido-detalhe__acoes--unica' : ''}`}
+              role="group"
+              aria-label="Ações do pedido"
+            >
+              {pedido.status !== 'enviado' && (
+                <button
+                  type="button"
+                  className="gestao-pedido-detalhe__acao gestao-pedido-detalhe__acao--recusar"
+                  disabled={salvandoAcao}
+                  onClick={() => abrirAcao('cancelar')}
+                >
+                  <span aria-hidden="true">×</span>
+                  Cancelar
+                </button>
+              )}
               <button
                 type="button"
                 className="gestao-pedido-detalhe__acao gestao-pedido-detalhe__acao--aceitar"
+                disabled={salvandoAcao}
+                onClick={() => void confirmarAvanco(pedido.status)}
               >
-                <span aria-hidden="true">✓</span>
-                Confirmar 1º Pagamento
+                <span aria-hidden="true">{salvandoAcao ? '…' : '✓'}</span>
+                {salvandoAcao ? 'Atualizando…' : ROTULOS_AVANCO[pedido.status]}
               </button>
             </div>
           ) : null}
 
-          {pedido.status === 'em_analise' && erroAcao && !acao && (
+          {erroAcao && !acao && (
             <div
               className={`gestao-pedido-acao__erro${erroAcao.estoqueInsuficiente ? ' gestao-pedido-acao__erro--estoque' : ''}`}
               role="alert"
@@ -607,6 +672,20 @@ export function PedidoGestaoDetalhe() {
                   ))}
                 </ul>
               )}
+            </div>
+          )}
+
+          {mensagemCancelamentoAtual && (
+            <div className="alerta alerta--sucesso" role="status">
+              <p>Pedido cancelado. Envie a mensagem ao cliente pelo WhatsApp:</p>
+              <p>{mensagemCancelamentoAtual}</p>
+              <a
+                href={`https://wa.me/${telefoneParaWhatsApp(pedido.telefone)}?text=${encodeURIComponent(mensagemCancelamentoAtual)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Abrir mensagem no WhatsApp
+              </a>
             </div>
           )}
 
@@ -640,11 +719,25 @@ export function PedidoGestaoDetalhe() {
                 aria-modal="true"
                 aria-labelledby="gestao-pedido-acao-titulo"
               >
-                <form onSubmit={(evento) => void confirmarRecusa(evento)}>
-                  <h2 id="gestao-pedido-acao-titulo">Recusar Pedido</h2>
-                  <p>Informe o motivo da recusa do pedido:</p>
+                <form
+                  onSubmit={(evento) =>
+                    void (acao === 'cancelar'
+                      ? confirmarCancelamento(evento)
+                      : confirmarRecusa(evento))
+                  }
+                >
+                  <h2 id="gestao-pedido-acao-titulo">
+                    {acao === 'cancelar' ? 'Cancelar Pedido' : 'Recusar Pedido'}
+                  </h2>
+                  <p>
+                    {acao === 'cancelar'
+                      ? 'Informe o motivo do cancelamento do pedido:'
+                      : 'Informe o motivo da recusa do pedido:'}
+                  </p>
                   <div className="gestao-pedido-acao__campo">
-                    <span id="motivo-recusa-label">Motivo da recusa</span>
+                    <span id="motivo-recusa-label">
+                      {acao === 'cancelar' ? 'Motivo do cancelamento' : 'Motivo da recusa'}
+                    </span>
                     <SeletorMotivoRecusa
                       value={motivoRecusa}
                       onChange={setMotivoRecusa}
@@ -663,7 +756,11 @@ export function PedidoGestaoDetalhe() {
                       Voltar
                     </button>
                     <button type="submit" disabled={salvandoAcao}>
-                      {salvandoAcao ? 'Confirmando…' : 'Confirmar'}
+                      {salvandoAcao
+                        ? 'Confirmando…'
+                        : acao === 'cancelar'
+                          ? 'Confirmar cancelamento'
+                          : 'Confirmar'}
                     </button>
                   </div>
                 </form>
