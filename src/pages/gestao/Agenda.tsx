@@ -326,7 +326,7 @@ export function Agenda() {
             {pedidos.map((pedido) => (
               <li className="agenda-pedido" key={pedido.id}>
                 <div className="agenda-pedido__topo">
-                  <strong>Pedido #{pedido.num_pedido}</strong>
+                  <strong>Pedido {pedido.num_pedido}</strong>
                   <span className="agenda-pedido__status">{pedido.status.replaceAll('_', ' ')}</span>
                 </div>
                 <p>{pedido.cliente.nome}</p>

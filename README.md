@@ -132,6 +132,7 @@ atelie-ayza-frontend/
 ├── PENDENCIAS_US3.md       # backlog da US3
 ├── scripts/                # verificação de classes do CSS (`npm run css:check`)
 ├── public/                 # manifest, ícones e favicon servidos na raiz
+├── scripts/                # utilitários de verificação (ex.: css:check)
 └── src/
     ├── assets/             # logos e ícones
     ├── components/         # componentes compartilhados
@@ -149,6 +150,14 @@ atelie-ayza-frontend/
 ```
 
 ### O que há em cada pasta
+
+#### `scripts/`
+
+Utilitários que rodam fora do bundler, chamados pelos scripts do `package.json`.
+
+| Arquivo             | Uso                                                            |
+| ------------------- | -------------------------------------------------------------- |
+| `verificar-css.mjs` | Aponta classes do `global.css` sem uso em `src/` (`css:check`) |
 
 #### `public/`
 
@@ -263,6 +272,12 @@ Grupos de classes disponíveis:
 - **Agenda:** `.agenda-calendario`, `.agenda-grade`, `.agenda-dia`, `.agenda-pedidos`, `.agenda-legenda`
 - **Pedido:** `.personalizacao`, `.pedido-preview`, `.adereco-card`, `.pontos-lista`
 - **Home e login:** `.home`, `.home-header`, `.login`
+- **Botões:** `.botao`, `.botao--secundario`, `.botao--perigo`, `.botao--sucesso`, `.botao--pequeno`, `.botao--compacto`, `.botao--cadastro`
+- **Conteúdo:** `.cartao`, `.cartao__titulo`, `.secao__titulo`, `.chips`, `.chip`, `.campo`, `.alerta`, `.texto-suave`, `.apenas-leitor`
+- **Estoque:** `.estoque-categorias`, `.estoque-modelos`, `.modelo-card`, `.modelo-modal`, `.estoque-confirmacao`
+- **Agenda:** `.agenda-calendario`, `.agenda-grade`, `.agenda-dia`, `.agenda-pedidos`, `.agenda-legenda`
+- **Pedido:** `.personalizacao`, `.pedido-preview`, `.adereco-card`, `.pontos-lista`
+- **Home e login:** `.home`, `.home-header`, `.login`
 
 #### Raiz de `src/`
 
@@ -334,7 +349,10 @@ Quando o conteúdo voltar, o ponto natural de entrada é cada arquivo em
 - **Mobile-first e responsivo:** a coluna tem `402px` no celular e cresce em telas maiores (`520px` a partir de `480px`, `680px` a partir de `768px` e `820px` a partir de `1100px`), sempre centralizada. As grades usam `auto-fit`, então o número de colunas acompanha a largura.
 - **Breakpoints:** a escala é `360 / 480 / 768 / 1100`. Use `min-width` para crescer e `max-width` só para ajustes abaixo do ponto (`359px`, `479px`, `767px`), nunca os dois no mesmo pixel. A escala está documentada no topo de `src/styles/global.css`.
 - **Alvos de toque:** em dispositivos com `pointer: coarse`, botões e chips têm no mínimo `44px` de altura. A exceção é `.botao--compacto` (28px, 32px em `pointer: coarse`), usada nas ações dos cards de estoque para o stepper e os botões caberem na mesma linha — inclusive em 320px.
+- **Breakpoints:** a escala é `360 / 480 / 768 / 1100`. Use `min-width` para crescer e `max-width` só para ajustes abaixo do ponto (`359px`, `479px`, `767px`), nunca os dois no mesmo pixel. A escala está documentada no topo de `src/styles/global.css`.
+- **Alvos de toque:** em dispositivos com `pointer: coarse`, botões e chips têm no mínimo `44px` de altura. A exceção é `.botao--compacto` (28px, 32px em `pointer: coarse`), usada nas ações dos cards de estoque para o stepper e os botões caberem na mesma linha — inclusive em 320px.
 - **Espaçamentos fluidos:** `--espaco-lateral` e `--espaco-vertical` usam `clamp()` para acompanhar a largura da tela.
+- **Cores base (Estoque):** fundo `#FFEEE5`, botões `#B47C6B` com texto `#FFEEE5`. As cores repetidas são tokens em `:root` (ex.: `--cor-perigo`, `--cor-texto-forte`, `--cor-titulo`, `--cor-borda-card`).
 - **Cores base (Estoque):** fundo `#FFEEE5`, botões `#B47C6B` com texto `#FFEEE5`. As cores repetidas são tokens em `:root` (ex.: `--cor-perigo`, `--cor-texto-forte`, `--cor-titulo`, `--cor-borda-card`).
 - **Tipografia:** Inter para texto, Hubballi para títulos e assinaturas e, no catálogo da home, Meow Script (oferta), Host Grotesk (detalhes) e Hubot Sans (preço).
 - **Estados ativos:** sempre via `NavLink`, sem estado manual duplicado.
@@ -348,6 +366,7 @@ Quando o conteúdo voltar, o ponto natural de entrada é cada arquivo em
 3. Se for uma etapa do pedido, acrescente o item em `src/data/etapas.ts` e a rota filha em `/pedido/novo`.
 4. Reutilize as classes de `src/styles/global.css` em vez de criar CSS por tela.
 5. Rode `npm run lint`, `npm run build` e `npm run css:check` antes de abrir o Pull Request.
+5. Rode `npm run lint`, `npm run build` e `npm run css:check` antes de abrir o Pull Request.
 
 ## Verificação
 
@@ -356,6 +375,7 @@ O projeto é validado com:
 ```bash
 npm run lint
 npm run build
+npm run css:check
 npm run css:check
 ```
 

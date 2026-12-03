@@ -9,6 +9,7 @@ import {
 } from 'react';
 import type { ParteDaPeca, PontoAdereco } from '../data/pedido.ts';
 import type { ModeloCatalogo } from '../services/catalogo.ts';
+import { useContainedImageArea } from '../hooks/useContainedImageArea.ts';
 import {
   aplicarTecidoNoModelo,
   urlDaImagemCatalogo,
@@ -16,10 +17,11 @@ import {
 } from '../services/catalogo.ts';
 
 type Props = {
-  modeloCima: ModeloCatalogo | null;
-  modeloBaixo: ModeloCatalogo | null;
-  tecido?: TecidoCatalogo | null;
+  modeloCima: Pick<ModeloCatalogo, 'id' | 'nome' | 'parte' | 'svg_url'> | null;
+  modeloBaixo: Pick<ModeloCatalogo, 'id' | 'nome' | 'parte' | 'svg_url'> | null;
+  tecido?: Pick<TecidoCatalogo, 'foto'> | null;
   carregando?: boolean;
+  compacto?: boolean;
   pontos?: PontoAdereco[];
   /** Recebe a posição do toque como proporção (0 a 1) da peça. */
   onMarcar?: (peca: ParteDaPeca, x: number, y: number) => void;
@@ -52,6 +54,7 @@ function PecaPreview({
 }: PecaPreviewProps) {
   const [proporcao, setProporcao] = useState<number | null>(null);
   const pontosDaPeca = pontos.filter((ponto) => ponto.peca === peca);
+  const { ref: caixaRef, estilo: estiloArea } = useContainedImageArea(proporcao);
 
   function aoCarregar(evento: SyntheticEvent<HTMLImageElement>) {
     const { naturalWidth, naturalHeight } = evento.currentTarget;
@@ -75,10 +78,8 @@ function PecaPreview({
     );
   }
 
-  const estiloArea = proporcao ? ({ '--proporcao': proporcao } as CSSProperties) : undefined;
-
   return (
-    <div className="pedido-preview__peca-caixa">
+    <div className="pedido-preview__peca-caixa" ref={caixaRef}>
       <img className="pedido-preview__peca" src={src} alt={alt} onLoad={aoCarregar} />
       {onMarcar || pontosDaPeca.length > 0 ? (
         <div
@@ -137,6 +138,7 @@ export function PedidoPreview({
   modeloBaixo,
   tecido = null,
   carregando = false,
+  compacto = false,
   pontos = [],
   onMarcar,
   pontoSelecionadoId,
@@ -216,7 +218,10 @@ export function PedidoPreview({
   }, [erroTecido, modeloBaixo, modeloCima, previaTecido, tecido]);
 
   return (
-    <figure className="pedido-preview" aria-label="Prévia do conjunto">
+    <figure
+      className={`pedido-preview${compacto ? ' pedido-preview--compacto' : ''}`}
+      aria-label="Prévia do conjunto"
+    >
       <div className="pedido-preview__moldura">
         <div className="pedido-preview__pecas">
           {modeloCima ? (
