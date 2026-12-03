@@ -93,7 +93,7 @@ function PedidoCardGestao({ pedido }: { pedido: PedidoGestaoResumo }) {
     >
       <header className="gestao-pedido-card__principal">
         <h2>
-          Pedido {pedido.num_pedido} <span>• {pedido.cliente.nome}</span>
+          Pedido {pedido.num_pedido}
         </h2>
         <StatusPedido status={pedido.status} />
       </header>
@@ -116,6 +116,10 @@ function PedidoCardGestao({ pedido }: { pedido: PedidoGestaoResumo }) {
           )}
         </div>
         <dl className="gestao-pedido-card__dados">
+          <div className="gestao-pedido-card__cliente">
+            <dt className="sr-only">Cliente</dt>
+            <dd>{pedido.cliente.nome}</dd>
+          </div>
           <div>
             <dt>Despacho em:</dt>
             <dd>{calcularDespacho(pedido.data_entrega_prevista, detalhe?.frete.prazo_dias)}</dd>

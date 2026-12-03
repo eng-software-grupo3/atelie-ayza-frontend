@@ -38,6 +38,35 @@ function useAutoDismiss(message: string, clearMessage: (value: string) => void) 
   }, [message, clearMessage]);
 }
 
+type ImagemAmpliada = { src: string; alt: string };
+
+function OverlayImagem({ imagem, fechar }: { imagem: ImagemAmpliada; fechar: () => void }) {
+  useEffect(() => {
+    function aoTeclar(evento: KeyboardEvent) {
+      if (evento.key === 'Escape') fechar();
+    }
+    document.addEventListener('keydown', aoTeclar);
+    return () => document.removeEventListener('keydown', aoTeclar);
+  }, [fechar]);
+
+  return (
+    <div
+      className="estoque-imagem-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Imagem ampliada: ${imagem.alt}`}
+      onMouseDown={(evento) => {
+        if (evento.target === evento.currentTarget) fechar();
+      }}
+    >
+      <img src={imagem.src} alt={imagem.alt} />
+      <button type="button" onClick={fechar} aria-label="Fechar imagem ampliada">
+        ×
+      </button>
+    </div>
+  );
+}
+
 const categorias = [
   { to: '/gestao/estoque/tecidos', label: 'Tecidos' },
   { to: '/gestao/estoque/aderecos', label: 'Adereços' },
@@ -155,6 +184,7 @@ function EstoqueItens({ tipo }: { tipo: TipoEstoque }) {
   const inputFoto = useRef<HTMLInputElement>(null);
   const [salvando, setSalvando] = useState(false);
   const [salvandoItem, setSalvandoItem] = useState<string | null>(null);
+  const [imagemAmpliada, setImagemAmpliada] = useState<ImagemAmpliada | null>(null);
 
   const carregar = useCallback(async () => {
     try {
@@ -397,10 +427,15 @@ function EstoqueItens({ tipo }: { tipo: TipoEstoque }) {
           {itens.map((item) => (
             <article className={`modelo-card${item.desabilitado ? ' modelo-card--inativo' : ''}`} key={item.id}>
               {item.foto
-                ? <div className={`modelo-card__quadro${tecidos ? ' modelo-card__quadro--tecido' : ' modelo-card__quadro--adereco'}`}>
+                  ? <button
+                      type="button"
+                      className={`modelo-card__quadro modelo-card__quadro--ampliavel${tecidos ? ' modelo-card__quadro--tecido' : ' modelo-card__quadro--adereco'}`}
+                      onClick={() => item.foto && setImagemAmpliada({ src: urlApi(item.foto), alt: item.nome })}
+                      aria-label={`Ampliar imagem de ${item.nome}`}
+                    >
                     {!tecidos && <img className="modelo-card__imagem-fundo" src={urlApi(item.foto)} alt="" aria-hidden="true" />}
                     <img className="modelo-card__imagem" src={urlApi(item.foto)} alt={item.nome} />
-                  </div>
+                  </button>
                 : <div className="modelo-card__quadro modelo-card__quadro--vazio" aria-label="Sem foto">Sem foto</div>}
               <div className="modelo-card__conteudo">
                 <div className="modelo-card__titulo">
@@ -481,6 +516,7 @@ function EstoqueItens({ tipo }: { tipo: TipoEstoque }) {
           </div>
         </section>
       </div>}
+      {imagemAmpliada && <OverlayImagem imagem={imagemAmpliada} fechar={() => setImagemAmpliada(null)} />}
     </section>
   );
 }
@@ -498,6 +534,7 @@ export function EstoqueModelos() {
   const [form, setForm] = useState<ModeloForm>(vazio);
   const [salvando, setSalvando] = useState(false);
   const [salvandoModelo, setSalvandoModelo] = useState<string | null>(null);
+  const [imagemAmpliada, setImagemAmpliada] = useState<ImagemAmpliada | null>(null);
 
   const carregar = useCallback(async () => {
     try {
@@ -647,10 +684,18 @@ export function EstoqueModelos() {
         <div className="estoque-modelos__lista">
           {modelos.map((modelo) => (
             <article className={`modelo-card${modelo.habilitado ? '' : ' modelo-card--inativo'}`} key={modelo.id}>
-              <div className="modelo-card__quadro modelo-card__quadro--modelo">
+              <button
+                type="button"
+                className="modelo-card__quadro modelo-card__quadro--modelo modelo-card__quadro--ampliavel"
+                onClick={() => setImagemAmpliada({
+                  src: urlDaImagemSvg(modelo.svg_url),
+                  alt: `Modelo ${modelo.nome}`,
+                })}
+                aria-label={`Ampliar imagem do modelo ${modelo.nome}`}
+              >
                 <img className="modelo-card__imagem-fundo" src={urlDaImagemSvg(modelo.svg_url)} alt="" aria-hidden="true" />
                 <img className="modelo-card__imagem" src={urlDaImagemSvg(modelo.svg_url)} alt={`Modelo ${modelo.nome}`} />
-              </div>
+              </button>
               <div className="modelo-card__conteudo">
                 <div className="modelo-card__titulo">
                   <strong>{modelo.nome}</strong>
@@ -703,6 +748,7 @@ export function EstoqueModelos() {
           </div>
         </section>
       </div>}
+      {imagemAmpliada && <OverlayImagem imagem={imagemAmpliada} fechar={() => setImagemAmpliada(null)} />}
     </section>
   );
 }
