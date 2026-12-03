@@ -5069,6 +5069,274 @@ input[type='number']::-webkit-outer-spin-button {
   overflow-wrap: anywhere;
 }
 
+/* Dashboard da gestão ---------------------------------------------------- */
+
+.gestao-dashboard {
+  gap: 8px;
+  padding-top: 12px;
+}
+
+.gestao-dashboard__estado {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 12px 0;
+}
+
+.gestao-dashboard__status h1,
+.gestao-dashboard__card-cabecalho h2 {
+  color: var(--cor-titulo);
+  font-family: Hubballi, Inter, sans-serif;
+  font-size: 24px;
+  font-weight: 400;
+  -webkit-text-stroke: 0.35px currentColor;
+  line-height: 1.1;
+  letter-spacing: 0.07em;
+}
+
+.gestao-dashboard__status h1 {
+  margin: 0 0 8px 10px;
+}
+
+.gestao-dashboard__status-grade {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.gestao-dashboard__status-card {
+  display: flex;
+  min-width: 0;
+  min-height: 70px;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 10px 9px 8px;
+  border: 1px solid var(--cor-destaque);
+  border-radius: 10px;
+  background: var(--cor-cartao);
+  color: var(--cor-texto-suave);
+}
+
+.gestao-dashboard__status-card:hover {
+  background: var(--cor-superficie);
+  color: var(--cor-texto-suave);
+}
+
+.gestao-dashboard__status-card span {
+  overflow: hidden;
+  font-family: Hubballi, Inter, sans-serif;
+  font-size: 14px;
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gestao-dashboard__status-card strong {
+  font-family: Hubballi, Inter, sans-serif;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.1em;
+}
+
+.gestao-dashboard__card {
+  gap: 10px;
+  padding: 18px 24px 24px;
+}
+
+.gestao-dashboard__card-cabecalho {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.gestao-dashboard__card-cabecalho h2 {
+  min-width: 0;
+  font-size: 22px;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+
+.gestao-dashboard__card-cabecalho a {
+  flex: 0 0 auto;
+  color: var(--cor-texto-suave);
+  font-family: Hubballi, Inter, sans-serif;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.gestao-dashboard__separador {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.gestao-dashboard__estoque-lista {
+  display: grid;
+  gap: 6px;
+}
+
+.gestao-dashboard__estoque-item {
+  display: flex;
+  min-width: 0;
+  min-height: 50px;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 8px 5px 12px;
+  border: 1px solid var(--cor-destaque);
+  border-radius: 10px;
+  background: var(--cor-rosa-claro);
+}
+
+.gestao-dashboard__estoque-item:nth-child(even) {
+  background: var(--cor-superficie);
+}
+
+.gestao-dashboard__estoque-item > img,
+.gestao-dashboard__estoque-sem-foto {
+  display: block;
+  width: 37px;
+  height: 37px;
+  flex: 0 0 37px;
+  border-radius: 5px;
+  background: var(--cor-rosa);
+  object-fit: cover;
+}
+
+.gestao-dashboard__estoque-dados {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 2px;
+  color: var(--cor-texto-suave);
+  font-family: Hubballi, Inter, sans-serif;
+}
+
+.gestao-dashboard__estoque-dados strong {
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gestao-dashboard__estoque-dados small {
+  font-size: 13px;
+  line-height: 1.1;
+}
+
+.gestao-dashboard__repor {
+  display: grid;
+  min-width: 80px;
+  min-height: 32px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--cor-destaque);
+  border-radius: 10px;
+  background: var(--cor-cartao);
+  color: var(--cor-texto-suave);
+  font-family: Hubballi, Inter, sans-serif;
+  font-size: 14px;
+}
+
+.gestao-dashboard__repor:hover {
+  background: var(--cor-fundo);
+  color: var(--cor-texto-suave);
+}
+
+.gestao-dashboard__despachos-lista {
+  display: grid;
+  max-height: 128px;
+  gap: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--cor-destaque) var(--cor-rosa-claro);
+  scrollbar-width: thin;
+}
+
+.gestao-dashboard__despacho {
+  display: grid;
+  min-height: 60px;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--cor-destaque);
+  border-radius: 10px;
+  background: var(--cor-fundo);
+  color: var(--cor-texto-suave);
+  font-family: Hubballi, Inter, sans-serif;
+}
+
+.gestao-dashboard__despacho:hover {
+  background: var(--cor-superficie);
+  color: var(--cor-texto-suave);
+}
+
+.gestao-dashboard__despacho-cabecalho {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.gestao-dashboard__despacho-cabecalho strong {
+  font-size: 16px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.gestao-dashboard__despacho-cabecalho > span {
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.gestao-dashboard__despacho small {
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gestao-dashboard__vazio {
+  padding: 8px 0;
+  color: var(--cor-texto-suave);
+  font-size: 14px;
+}
+
+@media (max-width: 359px) {
+  .gestao-dashboard__card {
+    padding-inline: 12px;
+  }
+
+  .gestao-dashboard__status-card {
+    padding-inline: 7px;
+  }
+
+  .gestao-dashboard__status-card span {
+    font-size: 12px;
+  }
+
+  .gestao-dashboard__card-cabecalho h2 {
+    font-size: 19px;
+  }
+
+  .gestao-dashboard__estoque-item {
+    gap: 6px;
+    padding-inline: 6px;
+  }
+
+  .gestao-dashboard__repor {
+    min-width: 58px;
+  }
+
+  .gestao-dashboard__despacho-cabecalho {
+    flex-wrap: wrap;
+  }
+}
+
 .detalhe-pedido__aderecos-aplicados > p {
   margin: 0;
 }

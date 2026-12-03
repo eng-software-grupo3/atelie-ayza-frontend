@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { PedidoPreview } from '../../components/PedidoPreview.tsx';
 import { StatusPedido } from '../../components/StatusPedido.tsx';
 import { formatarMoeda } from '../../data/pedido.ts';
@@ -175,7 +175,11 @@ function PedidoCardGestao({ pedido }: { pedido: PedidoGestaoResumo }) {
 
 export function Pedidos() {
   const filtrosRef = useRef<HTMLElement | null>(null);
-  const [status, setStatus] = useState<string>('todos');
+  const [searchParams] = useSearchParams();
+  const statusInicial = searchParams.get('status');
+  const [status, setStatus] = useState<string>(() =>
+    FILTROS_STATUS.some((filtro) => filtro.valor === statusInicial) ? statusInicial! : 'todos',
+  );
   const [pagina, setPagina] = useState(1);
   const [resposta, setResposta] = useState<{
     chave: string;
