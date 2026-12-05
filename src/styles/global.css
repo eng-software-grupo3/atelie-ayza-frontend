@@ -4652,12 +4652,6 @@ input[type='number']::-webkit-outer-spin-button {
   gap: 8px;
 }
 
-.gestao-detalhe-cliente__pedido-numero {
-  margin: 0;
-  color: #171412;
-  font-size: 20px;
-}
-
 .gestao-detalhe-cliente__whatsapp {
   align-self: flex-start;
 }
@@ -4742,6 +4736,10 @@ input[type='number']::-webkit-outer-spin-button {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
+}
+
+.gestao-pedido-detalhe__acoes--unica {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .gestao-pedido-detalhe__acao {
@@ -5080,7 +5078,7 @@ input[type='number']::-webkit-outer-spin-button {
 
 .detalhe-especificacoes__linha {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
 
