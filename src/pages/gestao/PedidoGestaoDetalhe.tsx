@@ -427,7 +427,12 @@ export function PedidoGestaoDetalhe() {
             <div className="gestao-detalhe-cliente__topo">
               <div>
                 <h1 id="gestao-cliente-titulo">{pedido.cliente.nome}</h1>
-                <p>Contato: {formatarTelefone(pedido.telefone)}</p>
+                <p className="gestao-detalhe-cliente__contato">
+                  <span>Contato</span>
+                  <a href={`tel:${pedido.telefone.replace(/\D/g, '')}`}>
+                    {formatarTelefone(pedido.telefone)}
+                  </a>
+                </p>
               </div>
               <a
                 className="gestao-detalhe-cliente__whatsapp"
@@ -449,10 +454,13 @@ export function PedidoGestaoDetalhe() {
                 <dd>{calcularDespacho(pedido.data_entrega_prevista, pedido.frete.prazo_dias)}</dd>
               </div>
               <div>
-                <dt>Entrega Desejada:</dt>
+                <dt>Data de entrega:</dt>
+                <dd>{formatarDataEntrega(pedido.data_entrega_prevista)}</dd>
+              </div>
+              <div>
+                <dt>Tipo de entrega:</dt>
                 <dd>
-                  {formatarDataEntrega(pedido.data_entrega_prevista)} (
-                  {nomeFrete(pedido.frete.modalidade)}) · Frete {formatarMoeda(pedido.frete.preco)}
+                  {nomeFrete(pedido.frete.modalidade)} · Frete {formatarMoeda(pedido.frete.preco)}
                 </dd>
               </div>
               <div>
@@ -583,6 +591,10 @@ export function PedidoGestaoDetalhe() {
                           </p>
                         )}
                       </div>
+                      <footer className="gestao-conjunto__total">
+                        <span>Valor total do conjunto</span>
+                        <strong>{formatarMoeda(conjunto.preco)}</strong>
+                      </footer>
                     </li>
                   );
                 })}
@@ -590,6 +602,11 @@ export function PedidoGestaoDetalhe() {
             ) : (
               <p className="gestao-pedido-detalhe__estado">Este pedido não possui conjuntos.</p>
             )}
+          </section>
+
+          <section className="gestao-pedido-detalhe__total cartao" aria-label="Total do pedido">
+            <h2>Total a ser pago</h2>
+            <strong>{formatarMoeda(pedido.preco_final ?? pedido.preco_estimado)}</strong>
           </section>
 
           {pedido.status === 'em_analise' ? (
