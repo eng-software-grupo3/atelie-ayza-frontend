@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { FotoReferenciaPedido } from '../../components/FotoReferenciaPedido.tsx';
 import { PedidoPreview } from '../../components/PedidoPreview.tsx';
 import { StatusPedido } from '../../components/StatusPedido.tsx';
 import { formatarMoeda } from '../../data/pedido.ts';
 import { formatarDataEntrega, formatarDataPedido } from '../../data/statusPedido.ts';
-import { urlDaImagemCatalogo } from '../../services/catalogo.ts';
 import {
   buscarPedidoGestao,
   listarPedidosGestao,
@@ -34,18 +34,10 @@ function calcularDespacho(entrega: string, prazoDias: number | undefined): strin
   return formatarDataEntrega(data.toISOString());
 }
 
-function urlDaFoto(foto: string | null | undefined): string | null {
-  const valor = foto?.trim();
-  if (!valor) return null;
-  if (/^(https?:\/\/|data:image\/)/i.test(valor)) return valor;
-  return valor.startsWith('/') ? urlDaImagemCatalogo(valor) : null;
-}
-
 function PedidoCardGestao({ pedido }: { pedido: PedidoGestaoResumo }) {
   const navegar = useNavigate();
   const [detalhe, setDetalhe] = useState<PedidoGestaoDetalhe | null>(null);
   const [erroPrevia, setErroPrevia] = useState(false);
-  const [fotoAmpliada, setFotoAmpliada] = useState(false);
 
   useEffect(() => {
     let ativo = true;
@@ -61,17 +53,7 @@ function PedidoCardGestao({ pedido }: { pedido: PedidoGestaoResumo }) {
     };
   }, [pedido.id]);
 
-  useEffect(() => {
-    if (!fotoAmpliada) return;
-    function aoTeclar(evento: KeyboardEvent) {
-      if (evento.key === 'Escape') setFotoAmpliada(false);
-    }
-    document.addEventListener('keydown', aoTeclar);
-    return () => document.removeEventListener('keydown', aoTeclar);
-  }, [fotoAmpliada]);
-
   const conjunto = detalhe?.conjuntos[0];
-  const foto = urlDaFoto(conjunto?.foto_cliente);
 
   return (
     <article
@@ -135,19 +117,13 @@ function PedidoCardGestao({ pedido }: { pedido: PedidoGestaoResumo }) {
         </dl>
       </div>
 
-      {foto && (
-        <button
-          type="button"
+      {conjunto?.foto_cliente && (
+        <FotoReferenciaPedido
+          idPedido={pedido.id}
+          idConjunto={conjunto.id}
           className="gestao-pedido-card__foto"
-          onClick={() => setFotoAmpliada(true)}
-          aria-label="Ampliar foto do corpo"
-        >
-          <img src={foto} alt="" loading="lazy" />
-          <span>
-            <strong>Foto do Corpo (Medidas)</strong>
-            <small>Clique na foto para ampliar</small>
-          </span>
-        </button>
+          lightboxClassName="gestao-pedido-card__lightbox"
+        />
       )}
 
       <footer className="gestao-pedido-card__rodape">
@@ -157,22 +133,6 @@ function PedidoCardGestao({ pedido }: { pedido: PedidoGestaoResumo }) {
         </Link>
       </footer>
 
-      {fotoAmpliada && foto && (
-        <div
-          className="gestao-pedido-card__lightbox"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Foto do corpo ampliada"
-          onMouseDown={(evento) => {
-            if (evento.target === evento.currentTarget) setFotoAmpliada(false);
-          }}
-        >
-          <img src={foto} alt="Foto do corpo enviada no pedido" />
-          <button type="button" onClick={() => setFotoAmpliada(false)} aria-label="Fechar foto">
-            ×
-          </button>
-        </div>
-      )}
     </article>
   );
 }

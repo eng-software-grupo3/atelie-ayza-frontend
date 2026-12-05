@@ -1,5 +1,5 @@
 import type { ConjuntoPedidoCompleto, ModalidadeFrete } from '../data/pedido.ts';
-import { apiJson } from './api.ts';
+import { apiFetch, apiJson } from './api.ts';
 
 export type CriarPedidoBody = {
   telefone: string;
@@ -12,8 +12,27 @@ export type CriarPedidoBody = {
   };
   modalidade_frete: ModalidadeFrete;
   data_entrega_prevista: string;
-  conjuntos: ConjuntoPedidoCompleto[];
+  conjuntos: Array<ConjuntoPedidoCompleto & { foto_cliente?: string | null }>;
 };
+
+export async function enviarFotoReferenciaPedido(arquivo: File): Promise<string> {
+  const formulario = new FormData();
+  formulario.append('foto', arquivo);
+  const resposta = await apiJson<{ foto_cliente: string }>('/api/pedidos/fotos', {
+    method: 'POST',
+    body: formulario,
+  });
+  return resposta.foto_cliente;
+}
+
+export async function baixarFotoReferenciaPedido(idPedido: string, idConjunto: string): Promise<Blob> {
+  const caminho = `/api/pedidos/${encodeURIComponent(idPedido)}/conjuntos/${encodeURIComponent(idConjunto)}/foto`;
+  const resposta = await apiFetch(caminho);
+  if (!resposta.ok) {
+    throw new Error(`Não foi possível carregar a foto de referência (HTTP ${resposta.status}).`);
+  }
+  return resposta.blob();
+}
 
 export type PedidoCriado = {
   id: string;

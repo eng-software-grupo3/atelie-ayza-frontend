@@ -96,7 +96,7 @@ export function Home() {
           <h2 className="home__rodape-titulo">Localização</h2>
           <p className="home__rodape-texto home__rodape-endereco">
             <img className="home__rodape-icone" src={iconeLocalizacao} alt="" />
-            <span>Rua ..., Nº ..., Bairro, Piauí.</span>
+            <span>Rua ..., Nº ..., Bairro, Floriano - Piauí.</span>
           </p>
           <p className="home__rodape-assinatura">Seja bem-vinda!</p>
         </div>

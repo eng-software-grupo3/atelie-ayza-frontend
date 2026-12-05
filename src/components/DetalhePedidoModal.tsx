@@ -7,9 +7,9 @@ import {
   type AderecoCatalogo,
   type ModeloCatalogo,
   type TecidoCatalogo,
-  urlDaImagemCatalogo,
 } from '../services/catalogo.ts';
 import { buscarPedido, type PedidoDetalhe } from '../services/pedidos.ts';
+import { FotoReferenciaPedido } from './FotoReferenciaPedido.tsx';
 import { StatusPedido } from './StatusPedido.tsx';
 import { PedidoPreview } from './PedidoPreview.tsx';
 
@@ -314,12 +314,12 @@ export function DetalhePedidoModal({ id, numPedido, modelos, tecidos, onFechar }
                               compacto
                             />
                           </div>
-                          {foto && /^(https?:\/\/|data:image\/|\/)/i.test(foto) ? (
-                            <img
-                              className="detalhe-pedido__foto-referencia"
-                              src={urlDaImagemCatalogo(foto)}
-                              alt={`Foto de referência do conjunto ${indice + 1}`}
-                              loading="lazy"
+                          {foto ? (
+                            <FotoReferenciaPedido
+                              idPedido={pedido.id}
+                              idConjunto={conjunto.id}
+                              className="gestao-conjunto__foto"
+                              lightboxClassName="gestao-conjunto__foto-lightbox"
                             />
                           ) : (
                             <div className="detalhe-pedido__foto-vazia">

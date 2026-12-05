@@ -7,12 +7,12 @@ import {
   type KeyboardEvent as TecladoReact,
 } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { FotoReferenciaPedido } from '../../components/FotoReferenciaPedido.tsx';
 import { PedidoPreview } from '../../components/PedidoPreview.tsx';
 import { StatusPedido } from '../../components/StatusPedido.tsx';
 import { coresDosAderecos, formatarMoeda, type PontoAdereco } from '../../data/pedido.ts';
 import { formatarDataEntrega } from '../../data/statusPedido.ts';
 import { ErroApi, type ItemEstoqueErroApi } from '../../services/api.ts';
-import { urlDaImagemCatalogo } from '../../services/catalogo.ts';
 import {
   aceitarPedidoGestao,
   buscarPedidoGestao,
@@ -227,7 +227,6 @@ function SeletorMotivoRecusa({
 
 export function PedidoGestaoDetalhe() {
   const { id = '' } = useParams();
-  const [fotoAmpliada, setFotoAmpliada] = useState<string | null>(null);
   const [acao, setAcao] = useState<AcaoPedido>(null);
   const [motivoRecusa, setMotivoRecusa] = useState('');
   const [erroAcao, setErroAcao] = useState<ErroAcao>(null);
@@ -251,15 +250,6 @@ export function PedidoGestaoDetalhe() {
     document.addEventListener('keydown', aoTeclar);
     return () => document.removeEventListener('keydown', aoTeclar);
   }, [acao, salvandoAcao]);
-
-  useEffect(() => {
-    if (!fotoAmpliada) return;
-    function aoTeclar(evento: KeyboardEvent) {
-      if (evento.key === 'Escape') setFotoAmpliada(null);
-    }
-    document.addEventListener('keydown', aoTeclar);
-    return () => document.removeEventListener('keydown', aoTeclar);
-  }, [fotoAmpliada]);
 
   useEffect(() => {
     let ativo = true;
@@ -490,17 +480,12 @@ export function PedidoGestaoDetalhe() {
                         compacto
                       />
                       {fotoReferencia && (
-                        <button
-                          type="button"
+                        <FotoReferenciaPedido
+                          idPedido={pedido.id}
+                          idConjunto={conjunto.id}
                           className="gestao-conjunto__foto"
-                          onClick={() => setFotoAmpliada(urlDaImagemCatalogo(fotoReferencia))}
-                        >
-                          <img src={urlDaImagemCatalogo(fotoReferencia)} alt="" loading="lazy" />
-                          <span>
-                            <strong>Foto do Corpo (Medidas)</strong>
-                            <small>Clique na foto para ampliar</small>
-                          </span>
-                        </button>
+                          lightboxClassName="gestao-conjunto__foto-lightbox"
+                        />
                       )}
                       <div className="gestao-conjunto__producao">
                         <div className="detalhe-especificacoes__linha">
@@ -607,23 +592,6 @@ export function PedidoGestaoDetalhe() {
                   ))}
                 </ul>
               )}
-            </div>
-          )}
-
-          {fotoAmpliada && (
-            <div
-              className="gestao-conjunto__foto-lightbox"
-              role="dialog"
-              aria-modal="true"
-              aria-label="Foto de referência ampliada"
-              onMouseDown={(evento) => {
-                if (evento.target === evento.currentTarget) setFotoAmpliada(null);
-              }}
-            >
-              <img src={fotoAmpliada} alt="Foto de referência enviada para o conjunto" />
-              <button type="button" onClick={() => setFotoAmpliada(null)} aria-label="Fechar foto">
-                ×
-              </button>
             </div>
           )}
 

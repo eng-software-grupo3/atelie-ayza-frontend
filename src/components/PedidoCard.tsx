@@ -1,15 +1,12 @@
 import { useEffect, useState } from 'react';
+import { FotoReferenciaPedido } from './FotoReferenciaPedido.tsx';
 import { formatarMoeda } from '../data/pedido.ts';
 import {
   ehStatusComProblema,
   formatarDataEntrega,
   formatarDataPedido,
 } from '../data/statusPedido.ts';
-import {
-  urlDaImagemCatalogo,
-  type ModeloCatalogo,
-  type TecidoCatalogo,
-} from '../services/catalogo.ts';
+import { type ModeloCatalogo, type TecidoCatalogo } from '../services/catalogo.ts';
 import { buscarPedido, type PedidoDetalhe, type PedidoResumo } from '../services/pedidos.ts';
 import { PedidoPreview } from './PedidoPreview.tsx';
 import { StatusPedido } from './StatusPedido.tsx';
@@ -31,17 +28,8 @@ function calcularDespacho(entrega: string, prazoDias: number | undefined): strin
   return data.toISOString();
 }
 
-function urlDaFoto(foto: string | null | undefined): string | null {
-  const valor = foto?.trim();
-  if (!valor) return null;
-  if (/^(https?:\/\/|data:image\/)/i.test(valor)) return valor;
-  if (valor.startsWith('/')) return urlDaImagemCatalogo(valor);
-  return null;
-}
-
 export function PedidoCard({ pedido, modelos, tecidos, onVerDetalhes }: Props) {
   const [detalhe, setDetalhe] = useState<PedidoDetalhe | null>(null);
-  const [fotoAmpliada, setFotoAmpliada] = useState(false);
 
   useEffect(() => {
     let ativo = true;
@@ -56,15 +44,6 @@ export function PedidoCard({ pedido, modelos, tecidos, onVerDetalhes }: Props) {
     };
   }, [pedido.id]);
 
-  useEffect(() => {
-    if (!fotoAmpliada) return;
-    function aoTeclar(evento: KeyboardEvent) {
-      if (evento.key === 'Escape') setFotoAmpliada(false);
-    }
-    document.addEventListener('keydown', aoTeclar);
-    return () => document.removeEventListener('keydown', aoTeclar);
-  }, [fotoAmpliada]);
-
   const conjunto = detalhe?.conjuntos[0];
   const modeloCima = conjunto
     ? (modelos.find((m) => m.id === conjunto.cima.id_modelo) ?? null)
@@ -73,7 +52,6 @@ export function PedidoCard({ pedido, modelos, tecidos, onVerDetalhes }: Props) {
     ? (modelos.find((m) => m.id === conjunto.baixo.id_modelo) ?? null)
     : null;
   const tecido = conjunto ? (tecidos.find((t) => t.id === conjunto.id_tecido) ?? null) : null;
-  const foto = urlDaFoto(conjunto?.foto_cliente);
   const despacho = calcularDespacho(pedido.data_entrega_prevista, detalhe?.prazo_frete_dias);
   const totalConjuntos = detalhe?.conjuntos.length ?? 0;
   const motivo = pedido.motivo_recusa_cancelamento?.trim();
@@ -119,19 +97,15 @@ export function PedidoCard({ pedido, modelos, tecidos, onVerDetalhes }: Props) {
         </dl>
       </div>
 
-      {foto && (
-        <button
-          type="button"
+      {conjunto?.foto_cliente && (
+        <FotoReferenciaPedido
+          idPedido={pedido.id}
+          idConjunto={conjunto.id}
           className="pedido-card__foto"
-          onClick={() => setFotoAmpliada(true)}
-          aria-label="Ampliar foto do corpo"
-        >
-          <img src={foto} alt="" loading="lazy" />
-          <span className="pedido-card__foto-texto">
-            <strong>Foto do Corpo (Medidas)</strong>
-            <small>Clique na foto para ampliar</small>
-          </span>
-        </button>
+          textoClassName="pedido-card__foto-texto"
+          lightboxClassName="modal-pedido__overlay pedido-card__lightbox"
+          fecharClassName="pedido-card__lightbox-fechar"
+        />
       )}
 
       {ehStatusComProblema(pedido.status) && motivo && (
@@ -147,25 +121,6 @@ export function PedidoCard({ pedido, modelos, tecidos, onVerDetalhes }: Props) {
         </button>
       </footer>
 
-      {fotoAmpliada && foto && (
-        <div
-          className="modal-pedido__overlay pedido-card__lightbox"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Foto do corpo ampliada"
-          onMouseDown={() => setFotoAmpliada(false)}
-        >
-          <img src={foto} alt="Foto do corpo enviada no pedido" />
-          <button
-            type="button"
-            className="pedido-card__lightbox-fechar"
-            aria-label="Fechar foto"
-            onClick={() => setFotoAmpliada(false)}
-          >
-            ×
-          </button>
-        </div>
-      )}
     </article>
   );
 }

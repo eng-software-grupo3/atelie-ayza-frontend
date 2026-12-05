@@ -17,7 +17,11 @@ import {
   type DatasDisponiveis,
   type ModalidadeCotada,
 } from '../../services/entrega.ts';
-import { criarPedido, type PedidoCriado } from '../../services/pedidos.ts';
+import {
+  criarPedido,
+  enviarFotoReferenciaPedido,
+  type PedidoCriado,
+} from '../../services/pedidos.ts';
 
 const diasDaSemana = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 const nomesDosMeses = [
@@ -99,6 +103,7 @@ export function Entrega() {
   const [enviando, setEnviando] = useState(false);
   const [pedidoConfirmado, setPedidoConfirmado] = useState<PedidoCriado | null>(null);
   const requisicaoCotacao = useRef(0);
+  const fotosEnviadas = useRef(new WeakMap<File, string>());
 
   const modalidadeSelecionada = cotacao?.modalidades.find(
     (modalidade) => modalidade.modalidade === dadosEntrega.modalidadeFrete,
@@ -457,6 +462,17 @@ export function Entrega() {
 
     setEnviando(true);
     try {
+      const fotosCliente = await Promise.all(
+        conjuntos.map(async (conjunto) => {
+          const arquivo = conjunto.local.fotoReferencia;
+          if (!arquivo) return null;
+          const nomeSalvo = fotosEnviadas.current.get(arquivo);
+          if (nomeSalvo) return nomeSalvo;
+          const nomeEnviado = await enviarFotoReferenciaPedido(arquivo);
+          fotosEnviadas.current.set(arquivo, nomeEnviado);
+          return nomeEnviado;
+        }),
+      );
       const criado = await criarPedido({
         telefone: dadosEntrega.telefone,
         endereco: {
@@ -468,7 +484,10 @@ export function Entrega() {
         },
         modalidade_frete: modalidadeSelecionada.modalidade,
         data_entrega_prevista: dadosEntrega.dataEntregaPrevista,
-        conjuntos: pedido.conjuntos,
+        conjuntos: pedido.conjuntos.map((conjunto, indice) => ({
+          ...conjunto,
+          foto_cliente: fotosCliente[indice],
+        })),
       });
       setPedidoConfirmado(criado);
     } catch (erroEnvio: unknown) {

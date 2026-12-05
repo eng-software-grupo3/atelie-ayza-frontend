@@ -18,7 +18,6 @@ import {
   type CatalogosPedido,
   type ConjuntoRascunho,
   type DadosEntregaPedido,
-  type PedidoRascunho,
 } from '../data/pedido.ts';
 
 export function PedidoNovoLayout() {
