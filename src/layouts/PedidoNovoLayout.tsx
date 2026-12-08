@@ -74,21 +74,28 @@ export function PedidoNovoLayout() {
   }
 
   const indice = indiceDaEtapa(etapa.slug);
-  const anterior = indice > 0 ? etapas[indice - 1] : null;
+  let anterior: (typeof etapas)[number] | null = null;
+  if (indice > 0) {
+    anterior = etapas[indice - 1];
+  }
   const conjuntoCompleto = (conjunto: ConjuntoRascunho) =>
     Boolean(conjunto.cima.id_modelo && conjunto.baixo.id_modelo && conjunto.id_tecido);
-  const podeAvancar =
-    etapa.slug === 'modelo'
-      ? Boolean(rascunho.cima.id_modelo && rascunho.baixo.id_modelo)
-      : etapa.slug === 'tecido'
-        ? conjuntoCompleto(rascunho)
-        : etapa.slug === 'resumo'
-          ? conjuntos.every(conjuntoCompleto)
-          : true;
+  let podeAvancar = true;
+  if (etapa.slug === 'modelo') {
+    podeAvancar = Boolean(rascunho.cima.id_modelo && rascunho.baixo.id_modelo);
+  } else if (etapa.slug === 'tecido') {
+    podeAvancar = conjuntoCompleto(rascunho);
+  } else if (etapa.slug === 'resumo') {
+    podeAvancar = conjuntos.every(conjuntoCompleto);
+  }
 
   function avancar() {
     const proxima = etapas[indice + 1];
-    void navigate(proxima ? `/pedido/novo/${proxima.slug}` : '/meus-pedidos');
+    if (proxima) {
+      void navigate(`/pedido/novo/${proxima.slug}`);
+    } else {
+      void navigate('/meus-pedidos');
+    }
   }
 
   function adicionarConjunto(): boolean {

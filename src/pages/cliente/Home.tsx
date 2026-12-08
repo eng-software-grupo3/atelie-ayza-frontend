@@ -78,9 +78,9 @@ export function Home() {
 
           <ul className="home__rodape-lista">
             <li>
-              <a className="home__rodape-link" href="https://wa.me/5500000000000">
+              <a className="home__rodape-link" href="https://wa.me/5589994555912">
                 <img className="home__rodape-icone" src={iconeWhatsapp} alt="" />
-                (00) 00000-0000
+                (89) 99455-5912
               </a>
             </li>
             <li>
@@ -96,7 +96,7 @@ export function Home() {
           <h2 className="home__rodape-titulo">Localização</h2>
           <p className="home__rodape-texto home__rodape-endereco">
             <img className="home__rodape-icone" src={iconeLocalizacao} alt="" />
-            <span>Rua ..., Nº ..., Bairro, Floriano - Piauí.</span>
+            <span>Avenida Esmaragdo de Freitas, 1502, bairro São Cristóvão, Floriano - Piauí.</span>
           </p>
           <p className="home__rodape-assinatura">Seja bem-vinda!</p>
         </div>

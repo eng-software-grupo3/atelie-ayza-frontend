@@ -1,5 +1,5 @@
 /**
- * Verifica classes do `src/styles/global.css` que não são usadas em `src/`.
+ * Verifica classes dos estilos globais que não são usadas em `src/`.
  *
  * O objetivo é evitar que seletores de telas antigas fiquem para trás: eles
  * confundem quem for mexer no CSS depois (foi o caso do `tecido-card` x
@@ -13,11 +13,13 @@
  * na lista `CLASSES_DINAMICAS` abaixo.
  */
 import { readdirSync, readFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const RAIZ = fileURLToPath(new URL('..', import.meta.url));
-const CSS = join(RAIZ, 'src', 'styles', 'global.css');
+const CSS = ['base.css', 'home.css', 'cliente.css', 'gestao.css'].map((arquivo) =>
+  join(RAIZ, 'src', 'styles', arquivo),
+);
 const FONTES = join(RAIZ, 'src');
 
 const EXTENSOES = /\.(tsx?|jsx?)$/;
@@ -68,15 +70,14 @@ function ehDinamica(classe) {
   return CLASSES_DINAMICAS.some(({ padrao }) => padrao.test(classe));
 }
 
-const css = readFileSync(CSS, 'utf8');
+const css = CSS.map((arquivo) => readFileSync(arquivo, 'utf8')).join('\n');
 const fontes = listarFontes(FONTES);
 const fonte = fontes.map((arquivo) => readFileSync(arquivo, 'utf8')).join('\n');
 
 const classes = classesDoCss(css);
 const semUso = classes.filter((classe) => !ehDinamica(classe) && !estaEmUso(classe, fonte));
 
-const caminhoCss = relative(RAIZ, CSS).replaceAll('\\', '/');
-console.log(`${caminhoCss}: ${classes.length} classes, ${fontes.length} arquivos varridos.`);
+console.log(`${CSS.length} arquivos CSS: ${classes.length} classes, ${fontes.length} arquivos varridos.`);
 
 if (semUso.length === 0) {
   console.log('Nenhuma classe sem uso. 👌');

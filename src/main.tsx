@@ -37,7 +37,10 @@ async function importarSessaoDoCelular(): Promise<void> {
       };
 
       if (typeof dados.accessToken === 'string' && typeof dados.refreshToken === 'string') {
-        const expiraEm = typeof dados.expiresAt === 'number' ? dados.expiresAt : 0;
+        let expiraEm = 0;
+        if (typeof dados.expiresAt === 'number') {
+          expiraEm = dados.expiresAt;
+        }
         salvarSessao({
           accessToken: dados.accessToken,
           refreshToken: dados.refreshToken,

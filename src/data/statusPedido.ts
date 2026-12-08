@@ -106,13 +106,20 @@ const formatadorHora = new Intl.DateTimeFormat('pt-BR', {
 
 function converterData(valor: string): Date | null {
   if (!valor) return null;
-  const data = /^\d{4}-\d{2}-\d{2}$/.test(valor) ? new Date(`${valor}T12:00:00`) : new Date(valor);
-  return Number.isNaN(data.getTime()) ? null : data;
+  let data: Date;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(valor)) {
+    data = new Date(`${valor}T12:00:00`);
+  } else {
+    data = new Date(valor);
+  }
+  if (Number.isNaN(data.getTime())) return null;
+  return data;
 }
 
 export function formatarDataPedido(valor: string): string {
   const data = converterData(valor);
-  return data ? formatadorData.format(data) : '—';
+  if (!data) return '—';
+  return formatadorData.format(data);
 }
 
 export function formatarDataEntrega(valor: string): string {
@@ -121,5 +128,6 @@ export function formatarDataEntrega(valor: string): string {
 
 export function formatarDataHoraPedido(valor: string): string {
   const data = converterData(valor);
-  return data ? `${formatadorData.format(data)} às ${formatadorHora.format(data)}` : '—';
+  if (!data) return '—';
+  return `${formatadorData.format(data)} às ${formatadorHora.format(data)}`;
 }

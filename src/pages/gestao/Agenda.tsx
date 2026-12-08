@@ -316,7 +316,7 @@ export function Agenda() {
           )}
         </div>
 
-        <h3 className="agenda-pedidos__titulo">Pedidos com entrega nesta data</h3>
+        <h3 className="agenda-pedidos__titulo">Pedidos com envio nesta data</h3>
         {carregandoPedidos ? (
           <p className="agenda-mensagem" role="status">Carregando pedidos...</p>
         ) : pedidos.length === 0 ? (

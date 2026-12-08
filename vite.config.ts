@@ -14,22 +14,59 @@ type SessaoSalva = {
 const VALIDADE_SESSAO_MS = 2 * 60 * 1000;
 const LIMITE_CORPO_BYTES = 16 * 1024;
 
-/** IPv4 da rede local, ignorando loopback e endereços link-local. */
-function enderecosDaRede(): string[] {
-  const enderecos: string[] = [];
+const INTERFACE_VIRTUAL =
+  /vEthernet|hyper-v|\bwsl\b|docker|vmware|virtualbox|loopback|bluetooth|\bvpn\b|\btap\b/i;
 
-  for (const interfaces of Object.values(networkInterfaces())) {
+function ipv4Privado(endereco: string): boolean {
+  const partes = endereco.split('.').map(Number);
+  if (
+    partes.length !== 4 ||
+    partes.some((parte) => !Number.isInteger(parte) || parte < 0 || parte > 255)
+  ) {
+    return false;
+  }
+
+  const [primeiro, segundo] = partes;
+  return (
+    primeiro === 10 ||
+    (primeiro === 172 && segundo >= 16 && segundo <= 31) ||
+    (primeiro === 192 && segundo === 168)
+  );
+}
+
+/** IPv4 privado das interfaces físicas, priorizando Wi-Fi e Ethernet. */
+function enderecosDaRede(): string[] {
+  const enderecos: Array<{ endereco: string; prioridade: number }> = [];
+
+  for (const [nome, interfaces] of Object.entries(networkInterfaces())) {
+    if (INTERFACE_VIRTUAL.test(nome)) continue;
+
     for (const info of interfaces ?? []) {
-      if (info.family !== 'IPv4' || info.internal || info.address.startsWith('169.254.')) continue;
-      enderecos.push(info.address);
+      if (
+        info.family !== 'IPv4' ||
+        info.internal ||
+        !ipv4Privado(info.address) ||
+        info.address.startsWith('192.168.137.')
+      ) {
+        continue;
+      }
+
+      const prioridade = /wi-?fi|wlan|wireless/i.test(nome)
+        ? 0
+        : /ethernet|^en\d|^eth\d|^enp\d|^eno\d/i.test(nome)
+          ? 1
+          : 2;
+      enderecos.push({ endereco: info.address, prioridade });
     }
   }
 
   // No Windows, 192.168.137.x costuma ser o adaptador de compartilhamento de
-  // conexão, que o celular não alcança; deixa esses endereços por último.
-  const prioridade = (endereco: string) => (endereco.startsWith('192.168.137.') ? 1 : 0);
-
-  return enderecos.sort((a, b) => prioridade(a) - prioridade(b));
+  // conexão, que o celular não alcança; por isso não é oferecido como opção.
+  return [
+    ...new Set(
+      enderecos.sort((a, b) => a.prioridade - b.prioridade).map(({ endereco }) => endereco),
+    ),
+  ];
 }
 
 /** Só aceita chamadas de loopback ou de faixas privadas (celular na mesma rede). */
@@ -97,10 +134,8 @@ function pluginMobileDev(porta: number): Plugin {
     apply: 'serve',
 
     configureServer(server) {
-      const enderecos = enderecosDaRede();
-      const urls = enderecos.map((ip) => `http://${ip}:${porta}`);
-
       server.httpServer?.once('listening', () => {
+        const urls = enderecosDaRede().map((ip) => `http://${ip}:${porta}`);
         if (urls.length === 0) return;
 
         server.config.logger.info('\n  Celular na mesma rede Wi-Fi:');
@@ -117,6 +152,8 @@ function pluginMobileDev(porta: number): Plugin {
           return responderJson(res, 403, { erro: 'Rede não autorizada.' });
         }
 
+        const enderecos = enderecosDaRede();
+        const urls = enderecos.map((ip) => `http://${ip}:${porta}`);
         responderJson(res, 200, { porta, enderecos, urls });
       });
 

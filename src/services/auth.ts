@@ -36,7 +36,10 @@ const API_URL = (import.meta.env.VITE_API_URL as string | undefined)?.trim() || 
 
 export function urlApi(caminho: string): string {
   const base = API_URL.replace(/\/+$/, '');
-  const rota = caminho.startsWith('/') ? caminho : `/${caminho}`;
+  let rota = caminho;
+  if (!caminho.startsWith('/')) {
+    rota = `/${caminho}`;
+  }
   return `${base}${rota}`;
 }
 
@@ -45,7 +48,8 @@ export function urlLoginGoogle(): string {
 }
 
 export function homeDoUsuario(usuario: AuthUser): string {
-  return usuario.isAdmin ? '/gestao' : '/meus-pedidos';
+  if (usuario.isAdmin) return '/gestao';
+  return '/meus-pedidos';
 }
 
 export function rotaPermitidaPara(caminho: string, isAdmin: boolean): boolean {
@@ -64,10 +68,15 @@ export function lerSessao(): SessaoSalva | null {
       return null;
     }
 
+    let expiresAt = 0;
+    if (typeof dados.expiresAt === 'number') {
+      expiresAt = dados.expiresAt;
+    }
+
     return {
       accessToken: dados.accessToken,
       refreshToken: dados.refreshToken,
-      expiresAt: typeof dados.expiresAt === 'number' ? dados.expiresAt : 0,
+      expiresAt,
     };
   } catch {
     return null;

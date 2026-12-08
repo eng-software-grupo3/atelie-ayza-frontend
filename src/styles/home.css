@@ -1,0 +1,367 @@
+
+
+.app-frame--login {
+  background: var(--cor-home-marrom);
+}
+
+.login {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(32px, 8vh, 52px);
+  padding: clamp(32px, 10vh, 72px) var(--espaco-lateral);
+  padding-top: max(clamp(32px, 10vh, 72px), env(safe-area-inset-top));
+  padding-bottom: max(clamp(32px, 10vh, 72px), env(safe-area-inset-bottom));
+  text-align: center;
+}
+
+.login :focus-visible {
+  outline-color: var(--cor-home-creme-2);
+}
+
+.login__marca {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: var(--cor-home-creme-2);
+  line-height: 1;
+}
+
+.login__desenho {
+  display: block;
+  width: clamp(132px, 44vw, 180px);
+  height: auto;
+}
+
+.login__assinatura {
+  display: block;
+  width: clamp(190px, 64vw, 260px);
+  height: auto;
+  margin-top: 8px;
+}
+
+.login__ateliê {
+  margin-top: clamp(26px, 6vh, 40px);
+  color: var(--cor-home-creme);
+  font-family: Hubballi, Inter, sans-serif;
+  font-size: clamp(11px, 3.2vw, 13px);
+  letter-spacing: 0.5em;
+  text-indent: 0.5em;
+}
+
+.login__acao {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.login__botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: min(240px, 72vw);
+  min-height: 56px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--cor-fundo);
+  color: var(--cor-home-texto);
+  font-family: Hubballi, Inter, sans-serif;
+  font-size: clamp(14px, 4vw, 16px);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    transform 0.15s ease;
+}
+
+.login__botao:hover {
+  background: var(--cor-branco);
+  color: var(--cor-home-texto);
+}
+
+.login__botao:active {
+  transform: scale(0.98);
+}
+
+.login__aviso {
+  max-width: 260px;
+  color: var(--cor-home-creme-2);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.app-frame--home {
+  background: var(--cor-fundo);
+}
+
+.home {
+  display: flex;
+  flex-direction: column;
+}
+
+.home-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 84px;
+  padding: 8px var(--espaco-lateral);
+  padding-top: max(8px, env(safe-area-inset-top));
+  padding-left: max(var(--espaco-lateral), env(safe-area-inset-left));
+  padding-right: max(var(--espaco-lateral), env(safe-area-inset-right));
+  background: var(--cor-home-marrom);
+}
+
+.home-header__marca {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  color: var(--cor-home-creme-2);
+  line-height: 1;
+}
+
+.home-header__desenho {
+  display: block;
+  width: 63px;
+  height: auto;
+}
+
+.home-header__assinatura {
+  display: block;
+  width: 92px;
+  height: auto;
+}
+
+.home-header__ateliê {
+  color: var(--cor-home-creme);
+  font-family: Hubballi, Inter, sans-serif;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.home-header__login {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 117px;
+  min-height: 38px;
+  padding: 0 18px;
+  border-radius: 20px;
+  background: var(--cor-fundo);
+  color: var(--cor-home-texto);
+  font-family: Hubballi, Inter, sans-serif;
+  font-size: 18px;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+}
+
+.home-header__login:hover {
+  background: var(--cor-branco);
+  color: var(--cor-home-texto);
+}
+
+.home__sobre {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(20px, 6vw, 34px);
+  width: 100%;
+  max-width: 720px;
+  margin-inline: auto;
+  padding: clamp(40px, 13vw, 56px) var(--espaco-lateral) clamp(30px, 7vw, 48px);
+}
+
+.home__titulo {
+  color: var(--cor-home-texto);
+  font-family: Hubballi, Inter, sans-serif;
+  font-size: clamp(22px, 6vw, 26px);
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.home__titulo--claro {
+  color: var(--cor-home-creme-2);
+}
+
+.home__apresentacao {
+  display: grid;
+  grid-template-columns: minmax(130px, 0.7fr) minmax(0, 0.9fr);
+  gap: clamp(8px, 2vw, 16px);
+  align-items: center;
+}
+
+.home__retrato {
+  width: 100%;
+  max-width: 220px;
+  aspect-ratio: 170 / 256;
+  padding: 5px;
+  border-radius: 110px;
+  background: var(--cor-home-texto);
+}
+
+.home__retrato img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 136px;
+  object-fit: cover;
+}
+
+.home__bio {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--cor-home-texto);
+  font-size: clamp(14px, 3.2vw, 16px);
+  letter-spacing: 0.1em;
+  line-height: 1.35;
+  text-align: justify;
+}
+
+.home__atelie {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(20px, 4.5vw, 30px);
+  padding: clamp(28px, 5vw, 40px) var(--espaco-lateral) clamp(38px, 8vw, 60px);
+  background: var(--cor-home-marrom);
+}
+
+.home__atelie-marca {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  line-height: 1;
+}
+
+.home__atelie-desenho {
+  display: block;
+  width: clamp(104px, 31vw, 140px);
+  height: auto;
+}
+
+.home__atelie-assinatura {
+  display: block;
+  width: clamp(128px, 38vw, 170px);
+  height: auto;
+}
+
+.home__atelie-rotulo {
+  color: var(--cor-home-creme);
+  font-family: Hubballi, Inter, sans-serif;
+  font-size: clamp(12px, 3.4vw, 14px);
+  letter-spacing: 1.4px;
+}
+
+.home__texto {
+  max-width: 560px;
+  color: var(--cor-branco);
+  font-family: Hubballi, Inter, sans-serif;
+  font-size: clamp(15px, 4.5vw, 18px);
+  letter-spacing: 0.1em;
+  line-height: 1.3;
+  text-align: justify;
+}
+
+.home__rodape {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 18px clamp(16px, 4vw, 28px);
+  margin-top: 20px;
+  padding: clamp(18px, 4vw, 24px) var(--espaco-lateral) clamp(20px, 4.5vw, 28px);
+  padding-left: max(var(--espaco-lateral), env(safe-area-inset-left));
+  padding-right: max(var(--espaco-lateral), env(safe-area-inset-right));
+  padding-bottom: max(clamp(20px, 4.5vw, 28px), env(safe-area-inset-bottom));
+  background: var(--cor-home-marrom);
+  color: var(--cor-home-creme-2);
+}
+
+.home__rodape-coluna {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.home__rodape-titulo {
+  color: var(--cor-home-creme);
+  font-family: Hubballi, Inter, sans-serif;
+  font-size: clamp(16px, 4.4vw, 19px);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+}
+
+.home__rodape-texto {
+  font-size: clamp(10px, 2.9vw, 12px);
+  line-height: 1.35;
+}
+
+.home__rodape-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.home__rodape-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--cor-home-creme-2);
+  font-size: clamp(10px, 2.9vw, 12px);
+}
+
+.home__rodape-link:hover {
+  color: var(--cor-branco);
+}
+
+.home__rodape-icone {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.home__rodape-endereco {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.home__rodape-endereco .home__rodape-icone {
+  margin-top: 1px;
+}
+
+.home__rodape-assinatura {
+  margin-top: auto;
+  padding-top: 12px;
+  align-self: flex-end;
+  color: var(--cor-home-creme);
+  font-family: Hubballi, Inter, sans-serif;
+  font-size: clamp(16px, 4.4vw, 19px);
+  letter-spacing: 0.04em;
+  text-align: right;
+}
+
+@media (max-width: 359px) {
+  .home__apresentacao {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+
+  .home__retrato {
+    max-width: 180px;
+  }
+
+  .home__bio {
+    text-align: left;
+  }
+}
