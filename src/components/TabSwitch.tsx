@@ -7,11 +7,11 @@ export function TabSwitch() {
   const montandoPedido = pathname.startsWith('/pedido/novo');
 
   return (
-    <nav className="tab-switch" aria-label="Alternar entre montar pedido e meus pedidos">
+    <nav className="nav-pill" aria-label="Alternar entre montar pedido e meus pedidos">
       <NavLink
         to="/pedido/novo/modelo"
         className={() =>
-          montandoPedido ? 'tab-switch__item tab-switch__item--ativo' : 'tab-switch__item'
+          montandoPedido ? 'nav-pill__item nav-pill__item--ativo' : 'nav-pill__item'
         }
         aria-current={montandoPedido ? 'page' : undefined}
       >
@@ -20,7 +20,7 @@ export function TabSwitch() {
       <NavLink
         to="/meus-pedidos"
         className={({ isActive }) =>
-          isActive ? 'tab-switch__item tab-switch__item--ativo' : 'tab-switch__item'
+          isActive ? 'nav-pill__item nav-pill__item--ativo' : 'nav-pill__item'
         }
       >
         Meus pedidos

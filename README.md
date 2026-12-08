@@ -1,383 +1,198 @@
-# Ateliê Ayza — frontend
+# Ateliê Ayza — guia do frontend
 
-Aplicação frontend do projeto Ateliê Ayza, construída com React, TypeScript, Vite e
-React Router.
+Este repositório contém a interface web do Ateliê Ayza. O sistema usa **React, TypeScript e Vite** e funciona junto com a API NestJS e o PostgreSQL mantidos no repositório `atelie-ayza-backend`.
 
-> **Estado atual:** esqueleto navegável com login integrado. Layout, cores, navegação
-> e autenticação com Google estão prontos; o conteúdo das telas será implementado nas próximas etapas.
+Este guia explica o que o sistema faz, como iniciar os dois projetos no computador e como testar a interface no celular.
 
-## Requisitos
+## Visão geral do sistema
 
-- Node.js 20.19+ (ou 22.12+)
-- npm
+| Área | O que oferece |
+| --- | --- |
+| Página inicial | Apresentação do ateliê, catálogo e acesso ao login. |
+| Cliente | Montagem de um pedido em etapas, escolha de entrega e acompanhamento dos pedidos. |
+| Gestão | Dashboard, acompanhamento de pedidos, estoque de tecidos/adereços/modelos e agenda. |
 
-## Ambiente completo (frontend + API + banco)
+O frontend cuida das telas e da navegação. A API autentica as contas, aplica as regras do sistema e lê/grava os dados no banco.
 
-Este repositório é só a interface. O login e os dados dependem da API e do
-PostgreSQL do repositório `atelie-ayza-backend`. Sem os dois no ar, a tela abre,
-mas o botão **Entrar com Google** não conclui a entrada.
+### Etapas de um pedido
 
-| Serviço         | URL                     | Onde                     |
-| --------------- | ----------------------- | ------------------------ |
-| Frontend (Vite) | `http://localhost:5173` | este repositório         |
-| API (NestJS)    | `http://localhost:3000` | `../atelie-ayza-backend` |
-| PostgreSQL      | `localhost:5432`        | banco `atelie_ayza`      |
+`Modelo → Tecido → Tamanho → Adereços → Resumo → Entrega`
 
-Passo a passo:
+As etapas e seus rótulos ficam organizados em `src/data/etapas.ts`. As rotas e os layouts estão em `src/App.tsx` e `src/layouts/`.
 
-1. Suba o banco e a API seguindo o README do backend (seções 2 a 5):
-   [`../atelie-ayza-backend/README.md`](../atelie-ayza-backend/README.md).
-2. Confirme que a API responde em <http://localhost:3000/api/docs>.
-3. Volte para este repositório e rode `npm run dev`.
+## Como os projetos se comunicam
 
-Cada repositório tem o seu próprio `.env`. O do frontend só contém variáveis
-`VITE_*`; o segredo do Google fica **apenas** no backend, porque tudo que começa
-com `VITE_` vai para o bundle e fica visível no navegador.
+Durante o desenvolvimento local, os serviços usam estas portas:
 
-## Instalação e execução
+| Serviço | Endereço | Projeto |
+| --- | --- | --- |
+| Frontend (Vite) | `http://localhost:5173` | `atelie-ayza-frontend` |
+| API (NestJS) | `http://localhost:3000` | `atelie-ayza-backend` |
+| Documentação da API (Swagger) | `http://localhost:3000/api/docs` | `atelie-ayza-backend` |
+| PostgreSQL | `localhost:5432` | normalmente iniciado pelo Docker |
 
-```bash
+No modo local, o navegador acessa o frontend. O Vite encaminha as chamadas `/api`, `/auth` e `/uploads` para a API na porta `3000`; a API acessa o PostgreSQL na porta `5432`.
+
+## Preparação inicial
+
+### Requisitos
+
+- Node.js **20.19+** (ou **22.12+**) e npm.
+- Docker Desktop em execução para iniciar o PostgreSQL pelo Compose.
+- Acesso a um cliente OAuth do Google para testar o login.
+- Os repositórios do frontend e backend no mesmo computador.
+
+### Configurar o backend (uma vez por computador)
+
+Abra um terminal na pasta `atelie-ayza-backend`. No Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Abra o arquivo `.env` do **backend** e confira/configure:
+
+- `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD` e `DB_DATABASE` devem corresponder ao PostgreSQL. Os valores iniciais do Compose usam `localhost:5432` e o banco `atelie_ayza`.
+- `ADMIN_EMAIL` deve ser o endereço Google real que terá acesso de gestão.
+- `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` devem pertencer ao mesmo cliente OAuth do tipo **Aplicativo da Web**.
+- `GOOGLE_CALLBACK_URL` deve ser `http://localhost:3000/auth/google/callback`.
+- `FRONTEND_URL` deve ser `http://localhost:5173`.
+
+No Google Cloud Console, adicione exatamente `http://localhost:3000/auth/google/callback` aos **URIs de redirecionamento autorizados**. Se o app OAuth estiver em modo de teste, inclua as contas que farão login na lista de usuários de teste.
+
+As credenciais e chaves secretas pertencem somente ao backend. Não as coloque no frontend, em variáveis `VITE_*`, nem em commits.
+
+### Configurar o frontend
+
+O frontend inicia por padrão na porta `5173` e usa o proxy local; por isso, para o fluxo normal, não é obrigatório criar um `.env`. Se precisar definir as opções manualmente, o `.env` **deste repositório** deve conter somente configurações públicas do Vite:
+
+```dotenv
+VITE_DEV_PORT=5173
+VITE_API_URL=
+```
+
+Deixe `VITE_API_URL` vazio no desenvolvimento local para usar o proxy do Vite. Qualquer variável `VITE_*` pode ficar visível no navegador — nunca coloque senhas ou segredos nela.
+
+No frontend, não copie configurações do backend para o `.env`: crie-o manualmente com apenas as duas variáveis acima, se precisar dele. Credenciais do Google e chaves secretas devem ficar somente no `.env` de `atelie-ayza-backend`.
+
+## Iniciar o sistema localmente
+
+Use terminais separados para manter o banco, a API e o frontend em execução. Os comandos abaixo são para PowerShell; `npm` funciona também em outros terminais.
+
+### 1. Iniciar o banco de dados
+
+No primeiro terminal, dentro de `atelie-ayza-backend`:
+
+```powershell
 npm install
+npm run db:start
 ```
 
-Crie um arquivo `.env` na raiz com as variáveis locais. Você pode começar copiando o exemplo:
+O comando `db:start` inicia o PostgreSQL definido em `docker-compose.yml`. O Docker Desktop precisa estar aberto. Se já houver outro PostgreSQL usando a porta `5432`, não inicie outro na mesma porta.
 
-```bash
-cp .env.example .env
+### 2. Iniciar a API
+
+No segundo terminal, também dentro de `atelie-ayza-backend`:
+
+```powershell
+npm run start:dev
 ```
 
-No Windows PowerShell, use `Copy-Item .env.example .env`. Em seguida, inicie o servidor de desenvolvimento:
+Espere a mensagem de que a aplicação iniciou e confira <http://localhost:3000/api/docs>. Com `DB_SYNCHRONIZE=true`, usado no ambiente local, a API cria/atualiza as tabelas a partir das entidades.
 
-```bash
+#### Dados iniciais (primeira configuração)
+
+Se o banco estiver vazio, abra outro terminal na pasta do backend e rode:
+
+```powershell
+npm run seed
+```
+
+O seed preenche o catálogo de demonstração e cria a conta de gestão usando `ADMIN_EMAIL`. Pode ser executado novamente quando necessário.
+
+### 3. Iniciar o frontend
+
+No terceiro terminal, dentro de `atelie-ayza-frontend`:
+
+```powershell
+npm install
 npm run dev
 ```
 
-O Vite informa no terminal o endereço local para abrir no navegador.
+Abra <http://localhost:5173>. Para testar o login, acesse <http://localhost:5173/login> e escolha **Entrar com Google**.
 
-## Variáveis de ambiente
+> **Importante:** mantenha os três processos ativos durante o uso: PostgreSQL, API e Vite. Se o backend não conectar ao banco, o Swagger não abrirá e as telas que usam dados da API poderão apresentar erro.
 
-| Variável        | Descrição                                 | Padrão local            |
-| --------------- | ----------------------------------------- | ----------------------- |
-| `VITE_DEV_PORT` | Porta do servidor de desenvolvimento Vite | `5173`                  |
-| `VITE_API_URL`  | URL base da API do repositório backend    | `http://localhost:3000` |
+## Login e controle de acesso
 
-O frontend inicia em `http://localhost:5173` por padrão e também fica acessível pelo IP do PC na rede local. Essa porta é independente da porta da API: `VITE_API_URL` permanece em `http://localhost:3000`. Variáveis `VITE_*` são incluídas no bundle do navegador; não coloque segredos nelas. O backend separado atualmente expõe Swagger em `http://localhost:3000/api/docs`.
+1. O frontend abre `/auth/google` pela própria origem. No desenvolvimento, o Vite encaminha essa rota à API local.
+2. A API direciona a pessoa ao Google. O Google retorna ao callback da **API**: `/auth/google/callback`.
+3. A API redireciona para `{FRONTEND_URL}/auth/callback` com o resultado do login.
+4. O frontend guarda a sessão, consulta `/auth/me` e direciona a conta de gestão para `/gestao` e a conta de cliente para `/meus-pedidos`.
+5. As rotas protegidas verificam o perfil. O token de acesso é renovado pela API quando necessário; **Sair** encerra a sessão.
 
-## Scripts
+O Google precisa conhecer o endereço de callback da API, não o endereço `/auth/callback` do frontend.
 
-| Comando           | Descrição                                             |
-| ----------------- | ----------------------------------------------------- |
-| `npm run dev`     | Inicia o servidor de desenvolvimento                  |
-| `npm run build`   | Valida os tipos TypeScript e gera o build de produção |
-| `npm run preview` | Serve localmente o build de produção                  |
-| `npm run lint`    | Executa Oxlint nos fontes                             |
-| `npm run css:check` | Aponta classes do `global.css` sem uso em `src/`    |
-| `npm run format`  | Formata os arquivos com Prettier                      |
+## Usar no celular (modo de desenvolvimento)
 
-## Testar no celular
+A página `/mobile` e o QR servem para testar em um celular conectado **à mesma rede Wi‑Fi** do computador. Não é necessário publicar o sistema, mas o celular precisa alcançar o endereço local do PC.
 
-O servidor de desenvolvimento já escuta na rede local (`host: '0.0.0.0'`) e, ao
-subir, imprime os endereços no terminal:
+1. Conecte o computador à Wi‑Fi que será usada no teste **antes** de iniciar o Vite.
+2. Inicie o frontend com `npm run dev`. O terminal informa os endereços da rede local.
+3. No computador, faça login e abra <http://localhost:5173/mobile>.
+4. Na página, use o endereço principal exibido para confirmar que o site abre no celular. Depois, gere o QR no computador e leia-o com a câmera do celular.
 
-```text
-  Celular na mesma rede Wi-Fi:
-  http://192.168.0.8:5173/        (abrir no celular)
-  http://192.168.0.8:5173/mobile  (QR e sessão)
-```
+O QR transfere a sessão do computador e abre diretamente a área correspondente ao perfil conectado. O código expira em **2 minutos** e só pode ser usado **uma vez**; gere outro para cada novo aparelho ou se o anterior vencer.
 
-1. Conecte o celular na mesma rede Wi-Fi do computador.
-2. Abra `http://<ip-do-pc>:5173` no navegador do aparelho.
-3. Use a página `/mobile` para ver os endereços disponíveis e transferir a
-   sessão do PC.
+O login Google não costuma completar ao acessar por um IP local: o callback cadastrado no Google aponta para `localhost:3000`, que no celular significa o próprio celular. Por isso, neste fluxo, faça login primeiro no computador e depois use o QR.
 
-### Sessão no celular (`/mobile`)
+### Se o celular não abrir o endereço
 
-O login com Google não conclui a partir de um IP da rede local, porque o
-`redirect_uri` cadastrado aponta para o backend em `localhost`. Para conferir as
-telas autenticadas no aparelho sem mexer no backend, faça login no PC, abra
-`/mobile` e toque em **Gerar QR de sessão**:
+- Confirme que os dois aparelhos estão na mesma Wi‑Fi; redes de convidados podem impedir a comunicação entre eles.
+- Use o endereço principal que aparece na página `/mobile`, sem trocar o IP por outros endereços do computador.
+- Se o computador mudou de rede ou de IP, reinicie o Vite e gere outro QR.
+- Em uma rede confiável, confira se o Firewall do Windows permite o Node.js/Vite na rede privada. Não é preciso desligar o firewall.
 
-- o código vale por 2 minutos e só pode ser usado uma vez;
-- o QR abre `http://<ip>:5173/mobile#codigo=...` no celular, que troca o código
-  pela sessão salva e entra já autenticado;
-- os endpoints `/__dev/network` e `/__dev/sessao` só existem com `vite dev`
-  (`apply: 'serve'`) e só aceitam chamadas de loopback ou de faixas privadas.
+O QR e os endpoints de transferência existem apenas no servidor de desenvolvimento (`vite dev`); não fazem parte do build de produção e não substituem um processo de publicação.
 
-Se o login Google for necessário direto no aparelho, use um túnel HTTPS ou o
-port forwarding do Chrome via USB; isso não faz parte do fluxo atual.
-
-### Overlay de verificação
-
-Em desenvolvimento aparece uma pílula no canto inferior direito com a largura
-atual da viewport e um indicador de overflow horizontal (verde/vermelho). Toque
-nela — ou use `Shift` + `M` no teclado — para abrir o painel com breakpoint,
-densidade de tela e os elementos que estão estourando. A opção **Ocultar
-pílula** esconde o indicador; recarregar a página o traz de volta.
-
-O overlay (`src/components/MobileCheck.tsx`) e a página `/mobile`
-(`src/pages/dev/MobileAccess.tsx`) são carregados por `import.meta.env.DEV` e
-não entram no build de produção.
-
-## Estrutura do projeto
+## Organização do frontend
 
 ```text
-atelie-ayza-frontend/
-├── index.html              # HTML base, fontes (Inter + Hubballi), manifest e metas de app
-├── vite.config.ts          # plugin React, porta via VITE_DEV_PORT, host na rede local e endpoints /__dev/*
-├── tsconfig*.json          # configuração TypeScript (app e node)
-├── .oxlintrc.json          # regras do Oxlint
-├── .prettierrc.json        # regras do Prettier
-├── .env.example            # variáveis de ambiente de exemplo
-├── README.md               # este guia
-├── PENDENCIAS_US3.md       # backlog da US3
-├── scripts/                # verificação de classes do CSS (`npm run css:check`)
-├── public/                 # manifest, ícones e favicon servidos na raiz
-├── scripts/                # utilitários de verificação (ex.: css:check)
-└── src/
-    ├── assets/             # logos e ícones
-    ├── components/         # componentes compartilhados
-    ├── data/               # dados estáticos e configuração das etapas
-    ├── layouts/            # layouts das áreas (cliente, gestão, pedido novo)
-    ├── pages/              # telas separadas por área
-    │   ├── cliente/
-    │   ├── pedido/
-    │   ├── gestao/
-    │   └── dev/            # apoio ao desenvolvimento (/mobile), fora do build
-    ├── styles/             # tokens e estilos globais
-    ├── App.tsx             # árvore de rotas
-    ├── main.tsx            # bootstrap do React + BrowserRouter
-    └── vite-env.d.ts       # tipos do Vite
+src/
+├── components/   # navegação, cartões e componentes compartilhados
+├── contexts/     # estado de autenticação
+├── data/         # etapas e regras de apresentação
+├── layouts/      # estrutura das áreas de cliente, gestão e pedido
+├── pages/        # telas agrupadas por área
+├── services/     # chamadas à API, catálogo, pedidos e autenticação
+└── styles/       # tokens e estilos globais
 ```
 
-### O que há em cada pasta
+## Comandos úteis
 
-#### `scripts/`
+### Frontend (`atelie-ayza-frontend`)
 
-Utilitários que rodam fora do bundler, chamados pelos scripts do `package.json`.
+| Comando | Para que serve |
+| --- | --- |
+| `npm run dev` | Inicia o Vite para desenvolvimento. |
+| `npm run build` | Verifica os tipos e gera o build de produção. |
+| `npm run preview` | Serve localmente o build gerado. |
+| `npm run lint` | Executa o Oxlint. |
+| `npm run css:check` | Procura seletores CSS sem uso. |
 
-| Arquivo             | Uso                                                            |
-| ------------------- | -------------------------------------------------------------- |
-| `verificar-css.mjs` | Aponta classes do `global.css` sem uso em `src/` (`css:check`) |
+### Backend (`atelie-ayza-backend`)
 
-#### `public/`
+| Comando | Para que serve |
+| --- | --- |
+| `npm run db:start` | Inicia o PostgreSQL pelo Docker Compose. |
+| `npm run db:stop` | Para o container do banco. |
+| `npm run start:dev` | Inicia a API em modo de desenvolvimento. |
+| `npm run seed` | Popula os dados iniciais de demonstração. |
+| `npm run test` | Executa os testes do backend. |
 
-Arquivos servidos na raiz do site, sem passar pelo bundler. São eles que dão o
-ícone e o comportamento de app ao abrir pelo celular.
+## Segurança
 
-| Arquivo                           | Uso                                                         |
-| --------------------------------- | ----------------------------------------------------------- |
-| `manifest.webmanifest`            | Nome **Ayza**, cores, `display: standalone` e ícones do app |
-| `icone-192.png` / `icone-512.png` | Ícones usados pelo manifest e pelo navegador                |
-| `icone-maskable-512.png`          | Versão com margem de segurança para o recorte do Android    |
-| `apple-touch-icon.png`            | Ícone do atalho no iOS                                      |
-| `favicon.svg`                     | Favicon da aba do navegador                                 |
-
-Os SVGs (`icone.svg`, `icone-maskable.svg`, `favicon.svg`) são a fonte dos PNGs; ao
-mudar a marca, regere os PNGs a partir deles (por exemplo com `npx sharp-cli`).
-
-#### `src/assets/`
-
-Imagens e ícones usados pela interface, importados diretamente nos componentes ou
-via `mask` no CSS.
-
-| Arquivo             | Uso                                                      |
-| ------------------- | -------------------------------------------------------- |
-| `seta-esquerda.svg` | Seta do link "Voltar" (invertida via `transform` no CSS) |
-| `seta-direita.svg`  | Seta do botão de avanço (mask em `.seta`)                |
-
-A subpasta `home/` guarda os assets da home: `marca.png` (flor da marca),
-`assinatura-1.svg` e `assinatura-2.svg` (letreiros "Ayza Silva"), `ayza.png`
-(retrato da fundadora), `catalogo.png` (foto do biquíni usada no catálogo) e os
-ícones do rodapé `icone-whatsapp.svg`, `icone-instagram.svg` e
-`icone-localizacao.svg`.
-
-A marca também existe como componente SVG inline em `src/components/`
-(`LogoDesenho.tsx` e `LogoAssinatura.tsx`), para permitir recolorir por
-`currentColor`.
-
-#### `src/components/`
-
-Componentes reutilizados por mais de uma tela. Ainda não há exportação por um
-ponto único (`index.ts`).
-
-| Componente           | O que faz                                                                                                                             |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `Logo.tsx`           | Marca (desenho + assinatura + "ATELIÊ"). Props: `to` (link; string vazia desativa o link), `compacto`, `corDesenho` e `corAssinatura` |
-| `LogoDesenho.tsx`    | Desenho da marca em SVG inline. Aceita `className` e `cor`; sem `cor`, herda `currentColor` (padrão `#C8A195`)                        |
-| `LogoAssinatura.tsx` | Assinatura "Ayza Silva" em SVG inline. Aceita `className` e `cor`; sem `cor`, herda `currentColor` (padrão `#9D9D9D`)                 |
-| `NavPill.tsx`        | Navegação da gestão com `Dashboard`, `Pedidos`, `Estoque` e `Agenda`, destacando a rota ativa                                         |
-| `TabSwitch.tsx`      | Alternador da cliente `Montar \| Meus pedidos`, com estado ativo                                                                      |
-| `StepBar.tsx`        | Barra das 6 etapas do pedido, com todas as etapas clicáveis e a atual em destaque                                                     |
-| `StepFooter.tsx`     | Rodapé fixo do pedido: link "Voltar" (quando existe etapa anterior) e botão de avanço com o rótulo da próxima seção                   |
-| `ProtectedRoute.tsx` | Guarda de rota por área: `gestao` exige `isAdmin`; `cliente` exige quem não é admin. Sem sessão, redireciona para `/login`            |
-| `MobileCheck.tsx`    | Overlay de verificação de layout (largura, breakpoint e overflow). Só existe em desenvolvimento; estilos em `MobileCheck.css`         |
-
-#### `src/data/`
-
-| Arquivo     | O que contém                                                                                                     |
-| ----------- | ---------------------------------------------------------------------------------------------------------------- |
-| `etapas.ts` | Fonte única das etapas do pedido: `slug`, `titulo` e `rotuloAcao`. Também expõe `indiceDaEtapa` e `etapaPorSlug` |
-
-Ao adicionar, remover ou renomear uma etapa, altere primeiro `etapas.ts`: a barra
-de etapas, o rodapé e o roteamento do layout do pedido derivam dessa lista.
-
-#### `src/layouts/`
-
-| Layout                 | Estrutura                                                                                                                      |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `ClienteLayout.tsx`    | Cabeçalho com logo à esquerda, `TabSwitch` e botão **Sair**; usado por `Meus pedidos` e pelo fluxo do pedido                   |
-| `GestaoLayout.tsx`     | Cabeçalho com logo compacta, `NavPill` e botão **Sair**; renderiza a tela atual no `Outlet`                                    |
-| `PedidoNovoLayout.tsx` | `StepBar` + `Outlet` + `StepFooter`. Lê a etapa pela URL, redireciona slugs inválidos para `modelo` e calcula anterior/próxima |
-
-#### `src/pages/`
-
-Telas separadas por área. Cada arquivo exporta um componente de página usado em
-`App.tsx`.
-
-| Pasta      | Arquivos                                                                               | Situação                                                                       |
-| ---------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `auth/`    | `AuthCallback.tsx`                                                                     | Lê os tokens do hash, limpa a URL e encaminha para a área do papel             |
-| `cliente/` | `Home.tsx`, `MeusPedidos.tsx`, `Login.tsx`, `NotFound.tsx`                             | Home pública; Login inicia o OAuth; Meus pedidos tem só o botão de novo pedido |
-| `pedido/`  | `Modelo.tsx`, `Tecido.tsx`, `Tamanho.tsx`, `Aderecos.tsx`, `Resumo.tsx`, `Entrega.tsx` | Todos vazios (`return null`), existem para manter as rotas e a navegação       |
-| `gestao/`  | `Dashboard.tsx`, `Pedidos.tsx`, `Estoque.tsx`, `Agenda.tsx`                            | Dashboard, Pedidos e Agenda vazios; Estoque tem sub-abas e 3 subpáginas vazias |
-| `dev/`     | `MobileAccess.tsx`                                                                     | Página `/mobile` com IPs da rede, QR de sessão e dicas; só em desenvolvimento |
-
-#### `src/contexts/` e `src/services/`
-
-| Arquivo                    | O que faz                                                                                                                 |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `contexts/AuthContext.tsx` | Estado da sessão (`usuario`, `carregando`), restauração via `/auth/me`, `entrar`, `sair` e `concluirLogin`                |
-| `services/api.ts`          | `fetch` com `Authorization`, renovação automática em `401` via `/auth/refresh` e evento `atelie:sessao-expirada`          |
-| `services/auth.ts`         | Tipos do contrato, `VITE_API_URL`, persistência dos tokens em `localStorage`, rota de retorno e regra de acesso por papel |
-
-#### `src/styles/`
-
-| Arquivo      | O que contém                                                                                                                           |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `global.css` | Tokens de cor, tipografia, reset e classes de layout, navegação, etapas, botões e conteúdo. É o CSS compartilhado do projeto (sem CSS modules) |
-
-Os únicos CSS fora do `global.css` são os de desenvolvimento
-(`src/components/MobileCheck.css` e `src/pages/dev/MobileAccess.css`), importados
-pelos próprios módulos de dev para não entrarem no build de produção.
-
-Grupos de classes disponíveis:
-
-- **Estrutura:** `.app-frame`, `.app-header`, `.app-main`, `.acoes`
-- **Marca:** `.logo`, `.logo__icone`, `.logo__assinatura`, `.logo__ateliê` — as cores padrão vêm dos tokens `--cor-logo-desenho` e `--cor-logo-assinatura`
-- **Navegação:** `.nav-pill`, `.tab-switch`, `.step-bar`
-- **Etapas:** `.step-footer`, `.seta`
-- **Botões:** `.botao`, `.botao--secundario`, `.botao--perigo`, `.botao--sucesso`, `.botao--pequeno`, `.botao--compacto`, `.botao--cadastro`
-- **Conteúdo:** `.cartao`, `.cartao__titulo`, `.secao__titulo`, `.chips`, `.chip`, `.campo`, `.alerta`, `.texto-suave`, `.apenas-leitor`
-- **Estoque:** `.estoque-categorias`, `.estoque-modelos`, `.modelo-card`, `.modelo-modal`, `.estoque-confirmacao`
-- **Agenda:** `.agenda-calendario`, `.agenda-grade`, `.agenda-dia`, `.agenda-pedidos`, `.agenda-legenda`
-- **Pedido:** `.personalizacao`, `.pedido-preview`, `.adereco-card`, `.pontos-lista`
-- **Home e login:** `.home`, `.home-header`, `.login`
-- **Botões:** `.botao`, `.botao--secundario`, `.botao--perigo`, `.botao--sucesso`, `.botao--pequeno`, `.botao--compacto`, `.botao--cadastro`
-- **Conteúdo:** `.cartao`, `.cartao__titulo`, `.secao__titulo`, `.chips`, `.chip`, `.campo`, `.alerta`, `.texto-suave`, `.apenas-leitor`
-- **Estoque:** `.estoque-categorias`, `.estoque-modelos`, `.modelo-card`, `.modelo-modal`, `.estoque-confirmacao`
-- **Agenda:** `.agenda-calendario`, `.agenda-grade`, `.agenda-dia`, `.agenda-pedidos`, `.agenda-legenda`
-- **Pedido:** `.personalizacao`, `.pedido-preview`, `.adereco-card`, `.pontos-lista`
-- **Home e login:** `.home`, `.home-header`, `.login`
-
-#### Raiz de `src/`
-
-| Arquivo         | Responsabilidade                                                                    |
-| --------------- | ----------------------------------------------------------------------------------- |
-| `App.tsx`       | Declara todas as rotas e aninha as páginas nos layouts                              |
-| `main.tsx`      | Monta o React no `#root` e envolve a aplicação com `BrowserRouter` e `AuthProvider` |
-| `vite-env.d.ts` | Referência de tipos do Vite                                                         |
-
-## Mapa de telas
-
-### Área da cliente
-
-| Rota                    | Componente    | Já existe                                                                         | Falta implementar                                    |
-| ----------------------- | ------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| `/`                     | `Home`        | Home pública com apresentação da Ayza, sobre o ateliê, catálogo em grade e rodapé | Botão **Login** vira **Minha área** quando há sessão |
-| `/meus-pedidos`         | `MeusPedidos` | Cabeçalho e botão **+ Fazer Novo Pedido**                                         | Lista de pedidos, estados vazio/carregando/erro      |
-| `/pedido/novo/modelo`   | `Modelo`      | Cabeçalho, barra de etapas e rodapé                                               | Escolha do modelo do top e da calcinha               |
-| `/pedido/novo/tecido`   | `Tecido`      | Cabeçalho, barra de etapas e rodapé                                               | Escolha da malha/tecido                              |
-| `/pedido/novo/tamanho`  | `Tamanho`     | Cabeçalho, barra de etapas e rodapé                                               | Tamanhos, foto de referência e observações           |
-| `/pedido/novo/aderecos` | `Aderecos`    | Cabeçalho, barra de etapas e rodapé                                               | Seleção e marcação dos adereços na peça              |
-| `/pedido/novo/resumo`   | `Resumo`      | Cabeçalho, barra de etapas e rodapé                                               | Revisão dos itens e totais                           |
-| `/pedido/novo/entrega`  | `Entrega`     | Cabeçalho, barra de etapas e rodapé                                               | Contato, endereço, CEP e forma de envio              |
-
-### Área da gestão
-
-| Rota                       | Componente                    | Já existe                          | Falta implementar                                |
-| -------------------------- | ----------------------------- | ---------------------------------- | ------------------------------------------------ |
-| `/gestao`                  | `Dashboard`                   | Cabeçalho centralizado e navegação | Status geral, fim de estoque e despachos futuros |
-| `/gestao/pedidos`          | `Pedidos`                     | Cabeçalho centralizado e navegação | Pedidos recebidos e pedidos em andamento         |
-| `/gestao/estoque/tecidos`  | `Estoque` + `EstoqueTecidos`  | Cabeçalho, navegação e sub-abas    | Lista de tecidos, quantidades e ação de repor    |
-| `/gestao/estoque/aderecos` | `Estoque` + `EstoqueAderecos` | Cabeçalho, navegação e sub-abas    | Lista de adereços, quantidades e ação de repor   |
-| `/gestao/estoque/modelos`  | `Estoque` + `EstoqueModelos`  | Cabeçalho, navegação e sub-abas    | Lista de modelos e peças em produção             |
-| `/gestao/agenda`           | `Agenda`                      | Cabeçalho centralizado e navegação | Compromissos, despachos e entregas por data      |
-
-### Autenticação e rotas gerais
-
-| Rota             | Componente     | Já existe                                                            | Falta implementar |
-| ---------------- | -------------- | -------------------------------------------------------------------- | ----------------- |
-| `/login`         | `Login`        | Marca do ateliê e botão "Entrar com Google" ligado à API             | —                 |
-| `/auth/callback` | `AuthCallback` | Recebe os tokens, limpa o hash da URL e redireciona conforme o papel | —                 |
-| `*`              | `NotFound`     | Página 404 pública com link para o início                            | —                 |
-
-#### Como funciona o login
-
-1. Em `/login`, "Entrar com Google" faz navegação completa para `{VITE_API_URL}/auth/google`.
-2. A API conduz o OAuth e redireciona para `{FRONTEND_URL}/auth/callback#access_token=...&refresh_token=...`.
-3. `AuthCallback` remove o hash da URL, guarda os tokens e chama `GET /auth/me`.
-4. Com `isAdmin=true` a pessoa vai para `/gestao`; com `isAdmin=false`, para `/meus-pedidos`.
-5. `ProtectedRoute` impede o acesso cruzado: a gestão exige admin e a área da cliente exige quem não é admin.
-6. O access token dura 15 minutos e é renovado automaticamente via `/auth/refresh`; se a renovação falhar, a sessão é encerrada e a pessoa volta ao login.
-7. O botão **Sair** chama `/auth/logout`, revoga a sessão no backend e limpa o `localStorage`.
-
-Os tokens ficam em `localStorage` (decisão de escopo) e o hash é limpo antes de qualquer chamada de rede. O redirect URI cadastrado no Google precisa ser o do backend (`GOOGLE_CALLBACK_URL`), nunca o do frontend.
-
-## Como funciona o fluxo de personalização hoje
-
-1. `/pedido/novo` redireciona para `/pedido/novo/modelo`.
-2. `PedidoNovoLayout` identifica a etapa pela URL e monta `StepBar` + conteúdo + `StepFooter`.
-3. Todas as etapas estão liberadas e podem ser acessadas pela barra ou pela URL.
-4. O rodapé mostra "Voltar" a partir da segunda etapa e o botão de avanço com o rótulo da próxima seção (`Próximo: Tecido`, `Próximo: Tamanho`, `Próximo: Adereços`, `Ver Resumo`, `Seguir para Entrega`, `Confirmar Pedido`).
-5. Em `Entrega`, "Confirmar Pedido" leva para `/meus-pedidos`. Ainda não há validação, rascunho nem persistência.
-
-Quando o conteúdo voltar, o ponto natural de entrada é cada arquivo em
-`src/pages/pedido/`, mantendo `src/data/etapas.ts` como fonte das etapas.
-
-## Padrões de interface
-
-- **Mobile-first e responsivo:** a coluna tem `402px` no celular e cresce em telas maiores (`520px` a partir de `480px`, `680px` a partir de `768px` e `820px` a partir de `1100px`), sempre centralizada. As grades usam `auto-fit`, então o número de colunas acompanha a largura.
-- **Breakpoints:** a escala é `360 / 480 / 768 / 1100`. Use `min-width` para crescer e `max-width` só para ajustes abaixo do ponto (`359px`, `479px`, `767px`), nunca os dois no mesmo pixel. A escala está documentada no topo de `src/styles/global.css`.
-- **Alvos de toque:** em dispositivos com `pointer: coarse`, botões e chips têm no mínimo `44px` de altura. A exceção é `.botao--compacto` (28px, 32px em `pointer: coarse`), usada nas ações dos cards de estoque para o stepper e os botões caberem na mesma linha — inclusive em 320px.
-- **Breakpoints:** a escala é `360 / 480 / 768 / 1100`. Use `min-width` para crescer e `max-width` só para ajustes abaixo do ponto (`359px`, `479px`, `767px`), nunca os dois no mesmo pixel. A escala está documentada no topo de `src/styles/global.css`.
-- **Alvos de toque:** em dispositivos com `pointer: coarse`, botões e chips têm no mínimo `44px` de altura. A exceção é `.botao--compacto` (28px, 32px em `pointer: coarse`), usada nas ações dos cards de estoque para o stepper e os botões caberem na mesma linha — inclusive em 320px.
-- **Espaçamentos fluidos:** `--espaco-lateral` e `--espaco-vertical` usam `clamp()` para acompanhar a largura da tela.
-- **Cores base (Estoque):** fundo `#FFEEE5`, botões `#B47C6B` com texto `#FFEEE5`. As cores repetidas são tokens em `:root` (ex.: `--cor-perigo`, `--cor-texto-forte`, `--cor-titulo`, `--cor-borda-card`).
-- **Cores base (Estoque):** fundo `#FFEEE5`, botões `#B47C6B` com texto `#FFEEE5`. As cores repetidas são tokens em `:root` (ex.: `--cor-perigo`, `--cor-texto-forte`, `--cor-titulo`, `--cor-borda-card`).
-- **Tipografia:** Inter para texto, Hubballi para títulos e assinaturas e, no catálogo da home, Meow Script (oferta), Host Grotesk (detalhes) e Hubot Sans (preço).
-- **Estados ativos:** sempre via `NavLink`, sem estado manual duplicado.
-- **Nomenclatura de classes:** padrão BEM simplificado (`bloco__elemento--modificador`).
-- **Classes mortas:** `npm run css:check` falha se o `global.css` tiver seletor sem uso em `src/`. Classes montadas por template string precisam ser registradas em `CLASSES_DINAMICAS` (`scripts/verificar-css.mjs`).
-
-## Como adicionar uma nova tela
-
-1. Crie o componente em `src/pages/<área>/NomeDaTela.tsx`.
-2. Registre a rota em `src/App.tsx`, dentro do layout da área.
-3. Se for uma etapa do pedido, acrescente o item em `src/data/etapas.ts` e a rota filha em `/pedido/novo`.
-4. Reutilize as classes de `src/styles/global.css` em vez de criar CSS por tela.
-5. Rode `npm run lint`, `npm run build` e `npm run css:check` antes de abrir o Pull Request.
-5. Rode `npm run lint`, `npm run build` e `npm run css:check` antes de abrir o Pull Request.
-
-## Verificação
-
-O projeto é validado com:
-
-```bash
-npm run lint
-npm run build
-npm run css:check
-npm run css:check
-```
-
-Os três comandos devem terminar sem erros antes de cada entrega. O `lint` ainda
-emite avisos antigos de `Agenda.tsx` e `Estoque.tsx` (`react(set-state-in-effect)`).
+- Não versione arquivos `.env` nem compartilhe segredos do Google, JWT ou criptografia.
+- As credenciais do Google e as chaves do backend ficam somente no `.env` do backend.
+- Não use o QR de desenvolvimento em uma rede pública ou para compartilhar sessões com pessoas desconhecidas.
+- O fluxo descrito aqui é para desenvolvimento local; não representa uma publicação do sistema.

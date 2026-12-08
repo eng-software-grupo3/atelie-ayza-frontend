@@ -54,11 +54,3 @@
   gap: 8px;
 }
 
-.mobile-acesso__lista {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding-left: 18px;
-  list-style: disc;
-  font-size: 14px;
-}

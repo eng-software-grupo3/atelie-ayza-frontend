@@ -6,8 +6,6 @@ import { homeDoUsuario, lerSessao } from '../../services/auth.ts';
 import './MobileAccess.css';
 
 type RedeInfo = {
-  porta: number;
-  enderecos: string[];
   urls: string[];
 };
 
@@ -22,8 +20,7 @@ type CodigoGerado = {
  * código de uso único, para conferir as telas autenticadas no aparelho.
  */
 export function MobileAccess() {
-  const { usuario } = useAuth();
-  const [rede, setRede] = useState<RedeInfo | null>(null);
+  const { usuario, carregando } = useAuth();
   const [erroRede, setErroRede] = useState('');
   const [endereco, setEndereco] = useState('');
   const [sessao] = useState(() => lerSessao());
@@ -31,7 +28,6 @@ export function MobileAccess() {
   const [agora, setAgora] = useState(() => Date.now());
   const [gerando, setGerando] = useState(false);
   const [erro, setErro] = useState('');
-  const [copiado, setCopiado] = useState(false);
 
   useEffect(() => {
     let cancelado = false;
@@ -43,7 +39,6 @@ export function MobileAccess() {
       })
       .then((dados) => {
         if (cancelado) return;
-        setRede(dados);
         setEndereco(dados.urls[0] ?? '');
       })
       .catch(() => {
@@ -70,7 +65,6 @@ export function MobileAccess() {
 
     setGerando(true);
     setErro('');
-    setCopiado(false);
 
     try {
       const resposta = await fetch('/__dev/sessao', {
@@ -94,37 +88,24 @@ export function MobileAccess() {
 
   const segundosRestantes = codigo ? Math.max(0, Math.ceil((codigo.expiraEm - agora) / 1000)) : 0;
   const urlSessao =
-    codigo && endereco && segundosRestantes > 0
-      ? `${endereco}/mobile#codigo=${codigo.codigo}`
+    codigo && endereco && usuario && segundosRestantes > 0
+      ? `${endereco}${homeDoUsuario(usuario)}#codigo=${codigo.codigo}`
       : '';
-
-  const copiar = useCallback(async () => {
-    if (!urlSessao) return;
-
-    try {
-      await navigator.clipboard.writeText(urlSessao);
-      setCopiado(true);
-      window.setTimeout(() => setCopiado(false), 2000);
-    } catch {
-      setErro('O navegador não permitiu copiar. Selecione o link manualmente.');
-    }
-  }, [urlSessao]);
 
   return (
     <main className="mobile-acesso">
       <header className="mobile-acesso__cabecalho">
-        <h1>Testar no celular</h1>
+        <h1>Abra no celular</h1>
         <p className="texto-suave">
-          Ferramenta de desenvolvimento: abra o sistema no aparelho para conferir o layout e a
-          navegação.
+          Leva só um instante. Conecte os aparelhos à mesma Wi-Fi e siga os passos abaixo.
         </p>
       </header>
 
       <section className="cartao mobile-acesso__secao" aria-labelledby="mobile-rede">
         <h2 id="mobile-rede" className="cartao__titulo">
-          1. Abrir pelo Wi-Fi
+          1. Abra o sistema no celular
         </h2>
-        <p>Conecte o celular na mesma rede Wi-Fi deste computador e abra:</p>
+        <p>Use este endereço no celular. Ele precisa estar na mesma rede Wi-Fi que o computador:</p>
 
         {erroRede && (
           <div className="alerta alerta--erro" role="alert">
@@ -132,54 +113,33 @@ export function MobileAccess() {
           </div>
         )}
 
-        {rede && rede.urls.length > 0 ? (
-          <div className="chips">
-            {rede.urls.map((url) => (
-              <button
-                key={url}
-                type="button"
-                className="chip"
-                aria-pressed={url === endereco}
-                onClick={() => {
-                  setEndereco(url);
-                  setCodigo(null);
-                  setErro('');
-                }}
-              >
-                {url}
-              </button>
-            ))}
-          </div>
-        ) : (
-          !erroRede && <p className="texto-suave">Procurando endereço da rede…</p>
-        )}
-
         {endereco && (
           <p className="mobile-acesso__url">
             <a href={endereco} target="_blank" rel="noreferrer">
-              {endereco}/
+              {endereco}
             </a>
           </p>
         )}
+        {!endereco && !erroRede && <p className="texto-suave">Procurando o endereço…</p>}
       </section>
 
       <section className="cartao mobile-acesso__secao" aria-labelledby="mobile-sessao">
         <h2 id="mobile-sessao" className="cartao__titulo">
-          2. Levar a sessão para o celular
+          2. Entre com o QR code
         </h2>
         <p>
-          O login com Google não conclui por um IP da rede local. Para conferir as telas de gestão
-          e de pedido no aparelho, gere um código de uso único e escaneie o QR:
+          Gere o código e aponte a câmera do celular para a tela. Você vai entrar direto na sua área.
         </p>
 
         {usuario && (
           <div className="alerta alerta--sucesso">
-            Sessão ativa{usuario.email ? ` como ${usuario.email}` : ''}.{' '}
-            <Link to={homeDoUsuario(usuario)}>Ir para a minha área</Link>.
+            Você está conectado{usuario.email ? ` como ${usuario.email}` : ''} neste computador.
           </div>
         )}
 
-        {!sessao ? (
+        {carregando && sessao ? (
+          <p className="texto-suave">Carregando sua sessão…</p>
+        ) : !sessao ? (
           <div className="alerta alerta--erro">
             Faça login neste computador primeiro. <Link to="/login">Ir para o login</Link>.
           </div>
@@ -189,20 +149,10 @@ export function MobileAccess() {
               type="button"
               className="botao"
               onClick={() => void gerarCodigo()}
-              disabled={gerando || !endereco}
+              disabled={gerando || !endereco || !usuario}
             >
-              {gerando ? 'Gerando…' : 'Gerar QR de sessão'}
+              {gerando ? 'Preparando…' : codigo ? 'Gerar novo QR code' : 'Gerar QR code'}
             </button>
-            {codigo && (
-              <button
-                type="button"
-                className="botao botao--secundario"
-                onClick={() => void gerarCodigo()}
-                disabled={gerando}
-              >
-                Gerar outro
-              </button>
-            )}
           </div>
         )}
 
@@ -223,40 +173,17 @@ export function MobileAccess() {
                 fgColor="#6d4c42"
               />
             </div>
-            <p className="mobile-acesso__url">{urlSessao}</p>
-            <div className="mobile-acesso__acoes">
-              <button type="button" className="botao botao--secundario" onClick={() => void copiar()}>
-                {copiado ? 'Copiado' : 'Copiar link'}
-              </button>
-              <span className="texto-suave">Válido por {segundosRestantes}s, uso único.</span>
-            </div>
+            <p className="texto-suave">
+              Aponte a câmera para o código. Ele vale por 2 minutos e só pode ser usado uma vez.
+            </p>
           </>
         )}
 
         {codigo && !urlSessao && (
           <div className="alerta alerta--erro" role="alert">
-            Código expirado. Gere outro.
+            Este código venceu. Gere um novo para continuar.
           </div>
         )}
-      </section>
-
-      <section className="cartao mobile-acesso__secao" aria-labelledby="mobile-dicas">
-        <h2 id="mobile-dicas" className="cartao__titulo">
-          3. Conferir o layout
-        </h2>
-        <ul className="mobile-acesso__lista">
-          <li>
-            Em desenvolvimento aparece uma pílula no canto inferior direito com a largura atual;
-            toque para ver o breakpoint e possíveis overflows.
-          </li>
-          <li>
-            Atalho no teclado: <kbd>Shift</kbd> + <kbd>M</kbd>.
-          </li>
-          <li>
-            Para o login Google funcionar direto no aparelho seria preciso HTTPS (túnel) ou port
-            forwarding do Chrome via USB; não faz parte desta entrega.
-          </li>
-        </ul>
       </section>
     </main>
   );

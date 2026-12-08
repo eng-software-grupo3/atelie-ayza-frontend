@@ -279,7 +279,7 @@ textarea {
     display: contents;
   }
 
-  .app-header--cliente .tab-switch {
+  .app-header--cliente .nav-pill {
     grid-area: tabs;
     width: 100%;
   }
@@ -434,45 +434,9 @@ textarea {
   color: var(--cor-destaque-texto);
 }
 
-/* Alternador da cliente -------------------------------------------------- */
-
-.tab-switch {
-  display: inline-flex;
-  flex-shrink: 0;
-  overflow: hidden;
-  border: 0.5px solid var(--cor-texto);
-  border-radius: var(--raio);
-  background: var(--cor-cartao);
-}
-
-.tab-switch__item {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 30px;
-  padding: 5px 11px;
-  color: var(--cor-destaque);
-  font-size: 10px;
-  letter-spacing: 1.5px;
-  text-align: center;
-  white-space: nowrap;
-}
-
-.tab-switch__item--ativo,
-.tab-switch__item--ativo:hover {
-  background: var(--cor-destaque);
-  color: var(--cor-neutro);
-  font-weight: 500;
-}
-
-/* Quando o alternador cai para a segunda linha, ocupa a largura toda. */
-@media (max-width: 479px) {
-  .tab-switch {
-    width: 100%;
-  }
-
-  .tab-switch__item {
-    flex: 1;
+@media (min-width: 480px) {
+  .app-header--cliente .nav-pill {
+    width: auto;
   }
 }
 
@@ -631,9 +595,6 @@ textarea {
     min-height: 28px;
   }
 
-  .tab-switch__item {
-    min-height: 36px;
-  }
 }
 
 a.botao,
@@ -2603,8 +2564,9 @@ input[type='number']::-webkit-outer-spin-button {
 .entrega__dia--selecionado,
 .entrega__dia--selecionado:hover {
   border-color: var(--cor-destaque-escuro);
-  background: var(--cor-destaque-escuro);
-  color: #fff;
+  border-width: 2px;
+  background: var(--cor-rosa-claro);
+  color: var(--cor-destaque-escuro);
   font-weight: 700;
 }
 
@@ -3836,8 +3798,7 @@ input[type='number']::-webkit-outer-spin-button {
 .gestao-pedido-card__principal,
 .gestao-detalhe-cliente__topo,
 .gestao-detalhe-cliente__datas,
-.gestao-conjunto__cabecalho,
-.meus-pedidos__cabecalho {
+.gestao-conjunto__cabecalho {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -3848,6 +3809,14 @@ input[type='number']::-webkit-outer-spin-button {
 
 .meus-pedidos {
   gap: 14px;
+}
+
+.meus-pedidos__cabecalho {
+  display: block;
+}
+
+.meus-pedidos__novo {
+  width: 100%;
 }
 
 .gestao-detalhe-cliente h1 {
@@ -4028,26 +3997,22 @@ input[type='number']::-webkit-outer-spin-button {
 
 .pedido-card__topo {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .pedido-card__numero {
   color: var(--cor-texto-forte);
   font-family: Inter, system-ui, sans-serif;
   font-size: 20px;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .pedido-card__topo .status-badge {
-  padding: 6px 14px;
-  border-radius: 12px;
-  background: transparent;
-  color: var(--cor-texto-forte);
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0.4px;
+  padding: 7px 14px;
+  font-size: 14px;
+  font-weight: 700;
   text-transform: uppercase;
 }
 
@@ -4777,19 +4742,6 @@ input[type='number']::-webkit-outer-spin-button {
   font-size: clamp(16px, 2.4vw, 20px);
 }
 
-.gestao-pedido-detalhe__titulo {
-  grid-column: 2;
-  justify-self: center;
-  min-width: 0;
-  max-width: 100%;
-  overflow: hidden;
-  color: var(--cor-texto-suave);
-  font-size: clamp(16px, 2.4vw, 20px);
-  text-align: center;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .gestao-pedido-detalhe__navegacao>.status-badge {
   grid-column: 2;
   justify-self: end;
@@ -5504,7 +5456,6 @@ input[type='number']::-webkit-outer-spin-button {
   width: 100%;
 }
 
-.detalhe-pedido__foto-referencia,
 .detalhe-pedido__foto-vazia {
   display: grid;
   width: 100%;
@@ -5515,10 +5466,6 @@ input[type='number']::-webkit-outer-spin-button {
   border: 1px solid #b47c6b;
   border-radius: 10px;
   background: #ffeee5;
-}
-
-.detalhe-pedido__foto-referencia {
-  object-fit: contain;
 }
 
 .detalhe-pedido__foto-vazia {

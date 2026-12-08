@@ -65,10 +65,10 @@ export function MeusPedidos() {
     <main className="app-main meus-pedidos">
       <header className="meus-pedidos__cabecalho">
         <h1 className="meus-pedidos__titulo">Meus pedidos</h1>
-        <Link className="botao" to="/pedido/novo/modelo">
-          + Fazer Novo Pedido
-        </Link>
       </header>
+      <Link className="botao meus-pedidos__novo" to="/pedido/novo/modelo">
+        + Fazer novo pedido
+      </Link>
 
       {erro ? (
         <div className="alerta alerta--erro" role="alert">
