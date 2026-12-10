@@ -1,7 +1,7 @@
 
 
 :root {
-  --cor-fundo: #ffeee5;
+  --cor-fundo: #fff;
   --cor-cartao: #ffffff;
   --cor-superficie: #fdf5f0;
   --cor-destaque: #b47c6b;
@@ -20,7 +20,7 @@
   --cor-neutro: #e9e7e7;
   --cor-logo-desenho: #c8a195;
   --cor-logo-assinatura: #9d9d9d;
-  --cor-fora: #f5e4dc;
+  --cor-fora: #fff;
   --cor-home-marrom: #b47c6d;
   --cor-home-texto: #9d6d60;
   --cor-home-creme: #f5cfbd;
@@ -33,18 +33,24 @@
   --cor-borda-card: #d9d9d9;
   --cor-perigo: #cc5127;
   --cor-perigo-escuro: #b34420;
-  --status-analise-fundo: #f8e3c5;
-  --status-analise-borda: #c98229;
-  --status-primeiro-pagamento-fundo: #fff4bf;
-  --status-primeiro-pagamento-borda: #b89b00;
-  --status-producao-fundo: #cdeff2;
-  --status-producao-borda: #248a95;
-  --status-segundo-pagamento-fundo: #ebd9f0;
-  --status-segundo-pagamento-borda: #85509a;
-  --status-enviado-fundo: #d5e8f8;
-  --status-enviado-borda: #3879ab;
-  --status-concluido-fundo: #dceedb;
-  --status-concluido-borda: #49834e;
+  --status-analise-fundo: #ffe0c2;
+  --status-analise-borda: #d97706;
+  --status-analise-texto: #713f12;
+  --status-primeiro-pagamento-fundo: #fff3a6;
+  --status-primeiro-pagamento-borda: #b88700;
+  --status-primeiro-pagamento-texto: #5c4700;
+  --status-producao-fundo: #b9ece8;
+  --status-producao-borda: #16877f;
+  --status-producao-texto: #104c47;
+  --status-segundo-pagamento-fundo: #e8d5ff;
+  --status-segundo-pagamento-borda: #8b5cf6;
+  --status-segundo-pagamento-texto: #4c1d95;
+  --status-enviado-fundo: #c7e3ff;
+  --status-enviado-borda: #2774b8;
+  --status-enviado-texto: #173e65;
+  --status-concluido-fundo: #d1f0d2;
+  --status-concluido-borda: #388246;
+  --status-concluido-texto: #1d4d26;
   --status-problema-fundo: #f8d2d2;
   --raio: 10px;
   --espaco-lateral: clamp(16px, 10vw, 24px);
@@ -154,7 +160,7 @@ textarea {
 
 @media (min-width: 768px) {
   .app-frame {
-    max-width: 680px;
+    max-width: 960px;
     box-shadow:
       0 0 0 1px var(--cor-borda-suave),
       0 24px 60px rgba(109, 76, 66, 0.14);
@@ -163,7 +169,28 @@ textarea {
 
 @media (min-width: 1100px) {
   .app-frame {
-    max-width: 820px;
+    max-width: 1440px;
+    box-shadow:
+      0 0 0 1px var(--cor-borda-suave),
+      0 24px 60px rgba(109, 76, 66, 0.14);
+  }
+
+  .app-main {
+    --espaco-lateral: clamp(28px, 4vw, 48px);
+    --espaco-vertical: 28px;
+  }
+
+  .app-main--etapa {
+    max-width: 1280px;
+    align-self: center;
+  }
+
+  .app-header {
+    padding-inline: clamp(28px, 4vw, 48px);
+  }
+
+  .step-bar {
+    padding-inline: clamp(28px, 4vw, 48px);
   }
 }
 
@@ -194,6 +221,24 @@ textarea {
 }
 
 @media (min-width: 768px) {
+  .app-header .logo:not(.logo--compacto) .logo__icone {
+    width: 84px;
+    height: 47px;
+  }
+
+  .app-header .logo:not(.logo--compacto) .logo__assinatura {
+    width: 122px;
+  }
+
+  .app-header .logo--compacto .logo__icone {
+    width: 70px;
+    height: 39px;
+  }
+
+  .app-header .logo--compacto .logo__assinatura {
+    width: 102px;
+  }
+
   .app-header--gestao {
     flex-direction: row;
     justify-content: space-between;
@@ -291,6 +336,34 @@ textarea {
   .app-header__acoes--gestao {
     flex: 1;
     justify-content: flex-end;
+  }
+
+  .app-header--gestao {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .app-header--gestao .logo__link {
+    grid-column: 1;
+    justify-self: start;
+  }
+
+  .app-header--gestao .app-header__acoes--gestao {
+    display: contents;
+  }
+
+  .app-header--gestao .nav-pill {
+    grid-column: 2;
+    grid-row: 1;
+    width: min(100%, 560px);
+    justify-self: center;
+  }
+
+  .app-header--gestao .app-header__sair {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
   }
 }
 
@@ -502,6 +575,34 @@ textarea {
   color: var(--cor-texto);
   font-size: 16px;
   letter-spacing: 0.6px;
+}
+
+.step-footer__acoes {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+}
+
+.step-footer__subtotal {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.15;
+}
+
+.step-footer__subtotal small {
+  color: var(--cor-texto-suave);
+  font-size: 10px;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+}
+
+.step-footer__subtotal strong {
+  color: var(--cor-destaque-escuro);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .seta {
@@ -1062,6 +1163,94 @@ input[type='number']::-webkit-outer-spin-button {
 
 }
 
+@media (min-width: 1100px) {
+  .personalizacao__conteudo {
+    gap: 16px;
+    padding-top: 18px;
+  }
+
+  .personalizacao__grupo {
+    gap: 10px;
+    padding: 14px;
+  }
+
+  .personalizacao__grupo-titulo {
+    font-size: 14px;
+  }
+
+  .personalizacao__opcoes--modelos,
+  .personalizacao__opcoes--tecidos {
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 10px;
+  }
+
+  .personalizacao__opcao {
+    min-height: 58px;
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+
+  .personalizacao__opcao strong {
+    font-size: 13px;
+  }
+
+  .personalizacao__opcao--tecido {
+    height: 82px;
+    min-height: 82px;
+  }
+
+  .personalizacao__amostra {
+    width: 64px;
+    height: 58px;
+    flex-basis: 64px;
+  }
+
+  .personalizacao__opcao-texto {
+    height: 58px;
+  }
+
+  .personalizacao .personalizacao__totais {
+    width: min(100%, 680px);
+    margin: 12px auto 0;
+    padding: 20px 24px;
+    gap: 10px;
+    font-size: 17px;
+  }
+
+  .personalizacao .personalizacao__linha--total {
+    padding-top: 8px;
+    font-size: 20px;
+  }
+
+  .step-footer__acoes {
+    gap: 20px;
+  }
+
+  .step-footer__subtotal small {
+    font-size: 12px;
+  }
+
+  .step-footer__subtotal strong {
+    font-size: 20px;
+  }
+
+  .entrega {
+    width: min(100%, 1120px);
+  }
+
+  .entrega__grade--contato {
+    grid-template-columns: 1.4fr 1fr;
+  }
+
+  .entrega__grade--endereco {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .entrega__campo-rua {
+    grid-column: 1 / -1;
+  }
+}
+
 /* Agenda ---------------------------------------------------------------- */
 
 /* Personalização do pedido ----------------------------------------------- */
@@ -1197,16 +1386,17 @@ input[type='number']::-webkit-outer-spin-button {
 
 .personalizacao__totais {
   display: flex;
+  width: min(100%, 560px);
   flex-direction: column;
-  gap: 6px;
-  margin: 2px 14px 0;
-  padding: 9px 10px;
+  gap: 8px;
+  margin: 8px auto 0;
+  padding: 14px 16px;
   border: 1px solid var(--cor-destaque);
   border-radius: 14px;
-  background: #fdf7f3;
+  background: #fff;
   box-shadow: 0 2px 4px rgba(67, 47, 41, 0.24);
   color: var(--cor-texto-suave);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .personalizacao__linha {
@@ -1216,9 +1406,9 @@ input[type='number']::-webkit-outer-spin-button {
 }
 
 .personalizacao__linha--total {
-  padding-top: 2px;
+  padding-top: 4px;
   color: #111;
-  font-size: 15px;
+  font-size: 18px;
 }
 
 .personalizacao__vazio,

@@ -181,7 +181,7 @@
   color: var(--cor-home-texto);
   font-family: Hubballi, Inter, sans-serif;
   font-size: clamp(22px, 6vw, 26px);
-  font-weight: 400;
+  font-weight: 700;
   letter-spacing: 0.1em;
   text-align: center;
   text-transform: uppercase;
@@ -203,7 +203,7 @@
   max-width: 220px;
   aspect-ratio: 170 / 256;
   padding: 5px;
-  border-radius: 110px;
+  border-radius: 50%;
   background: var(--cor-home-texto);
 }
 
@@ -211,7 +211,7 @@
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: 136px;
+  border-radius: 50%;
   object-fit: cover;
 }
 
@@ -363,5 +363,90 @@
 
   .home__bio {
     text-align: left;
+  }
+}
+
+@media (min-width: 768px) {
+  .home-header {
+    min-height: 104px;
+    padding-inline: clamp(32px, 6vw, 80px);
+  }
+
+  .home-header__desenho {
+    width: 78px;
+  }
+
+  .home-header__assinatura {
+    width: 112px;
+  }
+
+  .home-header__login {
+    min-width: 150px;
+    min-height: 50px;
+    padding-inline: 24px;
+    font-size: 22px;
+  }
+
+  .home__sobre {
+    max-width: 900px;
+    padding-block: 56px 48px;
+  }
+
+  .home__sobre .home__titulo {
+    font-size: clamp(34px, 3.2vw, 44px);
+  }
+
+  .home__apresentacao {
+    grid-template-columns: minmax(190px, 0.55fr) minmax(0, 1fr);
+    gap: clamp(28px, 5vw, 56px);
+  }
+
+  .home__retrato {
+    max-width: 260px;
+  }
+
+  .home__bio {
+    font-size: 20px;
+    line-height: 1.6;
+  }
+
+  .home__atelie {
+    padding-block: 56px 64px;
+  }
+
+  .home__atelie .home__titulo {
+    font-size: clamp(32px, 3vw, 40px);
+  }
+
+  .home__texto {
+    max-width: 760px;
+    font-size: 22px;
+    line-height: 1.55;
+  }
+
+  .home__rodape {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 32px;
+    padding: 32px clamp(28px, 4vw, 48px);
+  }
+
+  .home__rodape-coluna:last-child {
+    justify-self: end;
+    width: min(100%, 390px);
+  }
+
+  .home__rodape-titulo {
+    font-size: 25px;
+  }
+
+  .home__rodape-texto,
+  .home__rodape-link {
+    font-size: 16px;
+    line-height: 1.55;
+  }
+
+  .home__rodape-assinatura {
+    font-size: 25px;
   }
 }

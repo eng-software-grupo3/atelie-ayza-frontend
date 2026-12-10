@@ -15,6 +15,7 @@ import {
   criarCorpoPedido,
   dadosEntregaIniciais,
   rascunhoInicial,
+  subtotalPedidoCentavos,
   type CatalogosPedido,
   type ConjuntoRascunho,
   type DadosEntregaPedido,
@@ -30,6 +31,19 @@ export function PedidoNovoLayout() {
   const [avisoFluxo, setAvisoFluxo] = useState('');
   const pedido = useMemo(() => criarCorpoPedido(conjuntos), [conjuntos]);
   const rascunho = conjuntos[indiceConjuntoAtivo] ?? rascunhoInicial();
+  const subtotalCentavos = useMemo(() => {
+    try {
+      return subtotalPedidoCentavos(
+        conjuntos.filter(
+          (conjunto) =>
+            conjunto.cima.id_modelo && conjunto.baixo.id_modelo && conjunto.id_tecido,
+        ),
+        catalogos,
+      );
+    } catch {
+      return 0;
+    }
+  }, [conjuntos, catalogos]);
 
   const setConjuntos = useCallback<Dispatch<SetStateAction<ConjuntoRascunho[]>>>(
     (atualizar) => setConjuntosState(atualizar),
@@ -143,6 +157,7 @@ export function PedidoNovoLayout() {
           anterior={anterior}
           onAvancar={avancar}
           desabilitado={!podeAvancar}
+          subtotalCentavos={subtotalCentavos}
         />
       )}
     </>

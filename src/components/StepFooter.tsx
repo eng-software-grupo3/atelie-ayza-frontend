@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { formatarCentavos } from '../data/pedido.ts';
 import type { Etapa } from '../data/etapas.ts';
 
 type Props = {
@@ -6,9 +7,16 @@ type Props = {
   anterior: Etapa | null;
   onAvancar: () => void;
   desabilitado?: boolean;
+  subtotalCentavos?: number;
 };
 
-export function StepFooter({ etapa, anterior, onAvancar, desabilitado = false }: Props) {
+export function StepFooter({
+  etapa,
+  anterior,
+  onAvancar,
+  desabilitado = false,
+  subtotalCentavos = 0,
+}: Props) {
   return (
     <div className="step-footer">
       {anterior ? (
@@ -20,10 +28,16 @@ export function StepFooter({ etapa, anterior, onAvancar, desabilitado = false }:
         <span />
       )}
 
-      <button type="button" className="botao" onClick={onAvancar} disabled={desabilitado}>
-        {etapa.rotuloAcao}
-        <span className="seta" aria-hidden="true" />
-      </button>
+      <div className="step-footer__acoes">
+        <span className="step-footer__subtotal">
+          <small>Subtotal a pagar</small>
+          <strong>{formatarCentavos(subtotalCentavos)}</strong>
+        </span>
+        <button type="button" className="botao" onClick={onAvancar} disabled={desabilitado}>
+          {etapa.rotuloAcao}
+          <span className="seta" aria-hidden="true" />
+        </button>
+      </div>
     </div>
   );
 }

@@ -1136,37 +1136,37 @@
 .status-badge[data-status='em-analise'] {
   border-color: var(--status-analise-borda);
   background: var(--status-analise-fundo);
-  color: #4e342e;
+  color: var(--status-analise-texto);
 }
 
 .status-badge[data-status='esperando-1-pag'] {
   border-color: var(--status-primeiro-pagamento-borda);
   background: var(--status-primeiro-pagamento-fundo);
-  color: #4e4220;
+  color: var(--status-primeiro-pagamento-texto);
 }
 
 .status-badge[data-status='em-producao'] {
   border-color: var(--status-producao-borda);
   background: var(--status-producao-fundo);
-  color: #17434a;
+  color: var(--status-producao-texto);
 }
 
 .status-badge[data-status='esperando-2-pag'] {
   border-color: var(--status-segundo-pagamento-borda);
   background: var(--status-segundo-pagamento-fundo);
-  color: #45234b;
+  color: var(--status-segundo-pagamento-texto);
 }
 
 .status-badge[data-status='enviado'] {
   border-color: var(--status-enviado-borda);
   background: var(--status-enviado-fundo);
-  color: #1d3d5a;
+  color: var(--status-enviado-texto);
 }
 
 .status-badge[data-status='concluido'] {
   border-color: var(--status-concluido-borda);
   background: var(--status-concluido-fundo);
-  color: #23452a;
+  color: var(--status-concluido-texto);
 }
 
 .status-badge[data-problema='true'] {
@@ -1193,7 +1193,7 @@
   overflow: hidden;
   border: 2px solid #b47c6b;
   border-radius: 20px;
-  background: #fdf5f0;
+  background: #fff;
   box-shadow: 0 18px 50px rgba(0, 0, 0, 0.22);
 }
 
@@ -1428,4 +1428,33 @@
 
 .pedido-card--clicavel button {
   cursor: pointer;
+}
+
+@media (min-width: 1100px) {
+  .agenda-detalhes {
+    display: flex;
+    height: 100%;
+    min-height: 0;
+    flex-direction: column;
+    overflow: hidden;
+    contain: size;
+  }
+
+  .agenda-pedidos {
+    min-height: 0;
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding-right: 8px;
+    scrollbar-color: var(--cor-destaque) var(--cor-rosa-claro);
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    overscroll-behavior: contain;
+  }
+
+  .agenda-pedido {
+    flex: 0 0 auto;
+    gap: 7px;
+    padding: 14px;
+    font-size: 14px;
+  }
 }
