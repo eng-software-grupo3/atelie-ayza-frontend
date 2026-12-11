@@ -798,16 +798,20 @@ export function Entrega() {
           </div>
         </section>
 
-        {!catalogoCompleto && (
-          <p className="entrega__mensagem entrega__mensagem--erro" role="alert">
-            Não foi possível validar os itens do pedido. Volte ao resumo e confira se os modelos, o
-            tecido e os adereços continuam disponíveis.
-          </p>
-        )}
-        {erro && (
-          <p className="entrega__mensagem entrega__mensagem--erro" role="alert">
-            {erro}
-          </p>
+        {(!catalogoCompleto || erro) && (
+          <div className="entrega__avisos">
+            {!catalogoCompleto && (
+              <p className="entrega__mensagem entrega__mensagem--erro" role="alert">
+                Não foi possível validar os itens do pedido. Volte ao resumo e confira se os
+                modelos, o tecido e os adereços continuam disponíveis.
+              </p>
+            )}
+            {erro && (
+              <p className="entrega__mensagem entrega__mensagem--erro" role="alert">
+                {erro}
+              </p>
+            )}
+          </div>
         )}
 
         <div className="resumo-pedido__totais">
