@@ -192,14 +192,18 @@ function EstoqueItens({ tipo }: { tipo: TipoEstoque }) {
       setItens(resposta.map(adaptarItem));
       setErro('');
     } catch (e) {
-      setErro(e instanceof Error ? e.message : `Não foi possível carregar ${categoria.toLowerCase()}s.`);
+      setErro(
+        e instanceof Error ? e.message : `Não foi possível carregar ${categoria.toLowerCase()}s.`,
+      );
     } finally {
       setCarregando(false);
     }
   }, [categoria, endpoint]);
 
   /* oxlint-disable react(set-state-in-effect) -- loading remote data is the effect's purpose */
-  useEffect(() => { void carregar(); }, [carregar]);
+  useEffect(() => {
+    void carregar();
+  }, [carregar]);
   /* oxlint-enable react(set-state-in-effect) */
 
   useEffect(() => {
@@ -214,9 +218,11 @@ function EstoqueItens({ tipo }: { tipo: TipoEstoque }) {
     setErro('');
     setSucesso('');
     setEditando(item ?? null);
-    setForm(item
-      ? { nome: item.nome, valor: String(item.valor), quantidade: String(item.quantidade) }
-      : { nome: '', valor: '', quantidade: '' });
+    setForm(
+      item
+        ? { nome: item.nome, valor: String(item.valor), quantidade: String(item.quantidade) }
+        : { nome: '', valor: '', quantidade: '' },
+    );
     setFoto(null);
     setFotoPreview(item?.foto ? urlApi(item.foto) : '');
     setModal(true);
@@ -253,9 +259,11 @@ function EstoqueItens({ tipo }: { tipo: TipoEstoque }) {
       (tecidos && !/^\d{1,8}(?:\.\d{1,2})?$/.test(form.quantidade)) ||
       (!tecidos && quantidade > 2_147_483_647)
     ) {
-      setErroModal(tecidos
-        ? 'Informe uma metragem entre 0 e 99.999.999,99, com até duas casas decimais.'
-        : 'Informe uma quantidade inteira entre 0 e 2.147.483.647.');
+      setErroModal(
+        tecidos
+          ? 'Informe uma metragem entre 0 e 99.999.999,99, com até duas casas decimais.'
+          : 'Informe uma quantidade inteira entre 0 e 2.147.483.647.',
+      );
       return;
     }
 
@@ -279,19 +287,20 @@ function EstoqueItens({ tipo }: { tipo: TipoEstoque }) {
         await request<ItemApi>(endpoint, { method: 'POST', body });
       }
       setModal(false);
-      setSucesso(editando ? `${categoria} atualizado com sucesso.` : `${categoria} cadastrado com sucesso.`);
+      setSucesso(
+        editando ? `${categoria} atualizado com sucesso.` : `${categoria} cadastrado com sucesso.`,
+      );
       await carregar();
     } catch (e) {
-      setErroModal(e instanceof Error ? e.message : `Não foi possível salvar ${categoria.toLowerCase()}.`);
+      setErroModal(
+        e instanceof Error ? e.message : `Não foi possível salvar ${categoria.toLowerCase()}.`,
+      );
     } finally {
       setSalvando(false);
     }
   }
 
-  async function atualizarCampo(
-    item: ItemEstoque,
-    valor: number,
-  ): Promise<boolean> {
+  async function atualizarCampo(item: ItemEstoque, valor: number): Promise<boolean> {
     if (salvandoItem || !Number.isFinite(valor)) return false;
     setSalvandoItem(item.id);
     setErro('');
@@ -302,10 +311,12 @@ function EstoqueItens({ tipo }: { tipo: TipoEstoque }) {
         body: JSON.stringify({ [campoPreco]: valor }),
       });
       const itemAtualizado = adaptarItem(atualizado);
-      setItens((atuais) => atuais.map((atual) => atual.id === item.id ? itemAtualizado : atual));
+      setItens((atuais) => atuais.map((atual) => (atual.id === item.id ? itemAtualizado : atual)));
       return true;
     } catch (e) {
-      setErro(e instanceof Error ? e.message : `Não foi possível atualizar ${categoria.toLowerCase()}.`);
+      setErro(
+        e instanceof Error ? e.message : `Não foi possível atualizar ${categoria.toLowerCase()}.`,
+      );
       return false;
     } finally {
       setSalvandoItem(null);
@@ -323,9 +334,13 @@ function EstoqueItens({ tipo }: { tipo: TipoEstoque }) {
     const quantidadeInvalida = campo === 'quantidade' && !tecidos && !Number.isInteger(valor);
     if (input.value.trim() === '' || !Number.isFinite(valor) || valor < 0 || quantidadeInvalida) {
       input.value = String(original);
-      setErro(campo === 'valor'
-        ? 'O valor deve ser igual ou maior que zero.'
-        : tecidos ? 'A metragem não pode ser negativa.' : 'A quantidade de adereços deve ser um número inteiro igual ou maior que zero.');
+      setErro(
+        campo === 'valor'
+          ? 'O valor deve ser igual ou maior que zero.'
+          : tecidos
+            ? 'A metragem não pode ser negativa.'
+            : 'A quantidade de adereços deve ser um número inteiro igual ou maior que zero.',
+      );
       return;
     }
     if (valor === original) return;
@@ -335,15 +350,18 @@ function EstoqueItens({ tipo }: { tipo: TipoEstoque }) {
       (tecidos ? quantidadeAtualizada >= 100_000_000 : quantidadeAtualizada > 2_147_483_647);
     if (quantidadeInvalidaPorLimite) {
       input.value = String(original);
-      setErro(tecidos
-        ? 'A metragem deve ser menor que 100.000.000.'
-        : 'A quantidade de adereços excede o limite permitido.');
+      setErro(
+        tecidos
+          ? 'A metragem deve ser menor que 100.000.000.'
+          : 'A quantidade de adereços excede o limite permitido.',
+      );
       return;
     }
 
-    const salvo = campo === 'valor'
-      ? await atualizarCampo(item, Number(valor.toFixed(2)))
-      : await atualizarQuantidade(item, quantidadeAtualizada);
+    const salvo =
+      campo === 'valor'
+        ? await atualizarCampo(item, Number(valor.toFixed(2)))
+        : await atualizarQuantidade(item, quantidadeAtualizada);
     if (!salvo) input.value = String(original);
   }
 
@@ -353,15 +371,20 @@ function EstoqueItens({ tipo }: { tipo: TipoEstoque }) {
     setErro('');
     setSucesso('');
     try {
-      const atualizado = await request<ItemApi>(`${endpoint}/${encodeURIComponent(item.id)}/quantidade`, {
-        method: 'PATCH',
-        body: JSON.stringify({ quantidade }),
-      });
+      const atualizado = await request<ItemApi>(
+        `${endpoint}/${encodeURIComponent(item.id)}/quantidade`,
+        {
+          method: 'PATCH',
+          body: JSON.stringify({ quantidade }),
+        },
+      );
       const itemAtualizado = adaptarItem(atualizado);
-      setItens((atuais) => atuais.map((atual) => atual.id === item.id ? itemAtualizado : atual));
+      setItens((atuais) => atuais.map((atual) => (atual.id === item.id ? itemAtualizado : atual)));
       return true;
     } catch (e) {
-      setErro(e instanceof Error ? e.message : `Não foi possível atualizar a quantidade de ${item.nome}.`);
+      setErro(
+        e instanceof Error ? e.message : `Não foi possível atualizar a quantidade de ${item.nome}.`,
+      );
       return false;
     } finally {
       setSalvandoItem(null);
@@ -374,9 +397,11 @@ function EstoqueItens({ tipo }: { tipo: TipoEstoque }) {
     const variacao = direcao === 'entrada' ? incremento : -incremento;
     const quantidade = Number((item.quantidade + variacao).toFixed(tecidos ? 2 : 0));
     if (tecidos ? quantidade >= 100_000_000 : quantidade > 2_147_483_647) {
-      setErro(tecidos
-        ? 'A metragem deve ser menor que 100.000.000.'
-        : 'A quantidade de adereços excede o limite permitido.');
+      setErro(
+        tecidos
+          ? 'A metragem deve ser menor que 100.000.000.'
+          : 'A quantidade de adereços excede o limite permitido.',
+      );
       return;
     }
     await atualizarQuantidade(item, quantidade);
@@ -388,12 +413,15 @@ function EstoqueItens({ tipo }: { tipo: TipoEstoque }) {
     setErro('');
     setSucesso('');
     try {
-      const atualizado = await request<ItemApi>(`${endpoint}/${encodeURIComponent(item.id)}/desabilitado`, {
-        method: 'PATCH',
-        body: JSON.stringify({ desabilitado: !item.desabilitado }),
-      });
+      const atualizado = await request<ItemApi>(
+        `${endpoint}/${encodeURIComponent(item.id)}/desabilitado`,
+        {
+          method: 'PATCH',
+          body: JSON.stringify({ desabilitado: !item.desabilitado }),
+        },
+      );
       const itemAtualizado = adaptarItem(atualizado);
-      setItens((atuais) => atuais.map((atual) => atual.id === item.id ? itemAtualizado : atual));
+      setItens((atuais) => atuais.map((atual) => (atual.id === item.id ? itemAtualizado : atual)));
     } catch (e) {
       setErro(e instanceof Error ? e.message : 'Não foi possível alterar o status.');
     } finally {
@@ -410,7 +438,9 @@ function EstoqueItens({ tipo }: { tipo: TipoEstoque }) {
       setItemParaExcluir(null);
       setSucesso(`${categoria} excluído com sucesso.`);
     } catch (e) {
-      setErro(e instanceof Error ? e.message : `Não foi possível excluir ${categoria.toLowerCase()}.`);
+      setErro(
+        e instanceof Error ? e.message : `Não foi possível excluir ${categoria.toLowerCase()}.`,
+      );
       setItemParaExcluir(null);
     } finally {
       setExcluindo(false);
@@ -420,45 +450,153 @@ function EstoqueItens({ tipo }: { tipo: TipoEstoque }) {
   return (
     <section className="estoque-modelos" aria-label={`${categoria}s cadastrados`}>
       <EstoqueAbas onCadastrar={() => abrir()} />
-      {sucesso && <div className="alerta alerta--sucesso" role="status">{sucesso}</div>}
-      {erro && <div className="alerta alerta--erro" role="alert">{erro}<button className="estoque-modelos__fechar-erro" onClick={() => setErro('')} aria-label="Fechar erro">×</button></div>}
-      {carregando ? <p className="texto-suave">Carregando {categoria.toLowerCase()}s…</p> : itens.length === 0 ? <p className="texto-suave">Nenhum item cadastrado.</p> : (
+      {sucesso && (
+        <div className="alerta alerta--sucesso" role="status">
+          {sucesso}
+        </div>
+      )}
+      {erro && (
+        <div className="alerta alerta--erro" role="alert">
+          {erro}
+          <button
+            className="estoque-modelos__fechar-erro"
+            onClick={() => setErro('')}
+            aria-label="Fechar erro"
+          >
+            ×
+          </button>
+        </div>
+      )}
+      {carregando ? (
+        <p className="texto-suave">Carregando {categoria.toLowerCase()}s…</p>
+      ) : itens.length === 0 ? (
+        <p className="texto-suave">Nenhum item cadastrado.</p>
+      ) : (
         <div className="estoque-modelos__lista">
           {itens.map((item) => (
-            <article className={`modelo-card${item.desabilitado ? ' modelo-card--inativo' : ''}`} key={item.id}>
-              {item.foto
-                  ? <button
-                      type="button"
-                      className={`modelo-card__quadro modelo-card__quadro--ampliavel${tecidos ? ' modelo-card__quadro--tecido' : ' modelo-card__quadro--adereco'}`}
-                      onClick={() => item.foto && setImagemAmpliada({ src: urlApi(item.foto), alt: item.nome })}
-                      aria-label={`Ampliar imagem de ${item.nome}`}
-                    >
-                    {!tecidos && <img className="modelo-card__imagem-fundo" src={urlApi(item.foto)} alt="" aria-hidden="true" />}
-                    <img className="modelo-card__imagem" src={urlApi(item.foto)} alt={item.nome} />
-                  </button>
-                : <div className="modelo-card__quadro modelo-card__quadro--vazio" aria-label="Sem foto">Sem foto</div>}
+            <article
+              className={`modelo-card${item.desabilitado ? ' modelo-card--inativo' : ''}`}
+              key={item.id}
+            >
+              {item.foto ? (
+                <button
+                  type="button"
+                  className={`modelo-card__quadro modelo-card__quadro--ampliavel${tecidos ? ' modelo-card__quadro--tecido' : ' modelo-card__quadro--adereco'}`}
+                  onClick={() =>
+                    item.foto && setImagemAmpliada({ src: urlApi(item.foto), alt: item.nome })
+                  }
+                  aria-label={`Ampliar imagem de ${item.nome}`}
+                >
+                  {!tecidos && (
+                    <img
+                      className="modelo-card__imagem-fundo"
+                      src={urlApi(item.foto)}
+                      alt=""
+                      aria-hidden="true"
+                    />
+                  )}
+                  <img className="modelo-card__imagem" src={urlApi(item.foto)} alt={item.nome} />
+                </button>
+              ) : (
+                <div
+                  className="modelo-card__quadro modelo-card__quadro--vazio"
+                  aria-label="Sem foto"
+                >
+                  Sem foto
+                </div>
+              )}
               <div className="modelo-card__conteudo">
                 <div className="modelo-card__titulo">
                   <strong>{item.nome}</strong>
-                  <button type="button" className="modelo-card__editar" onClick={() => abrir(item)} aria-label={`Editar ${item.nome}`} title={`Editar ${item.nome}`}>✎</button>
-                  <label className="modelo-card__preco" aria-label={`${tecidos ? 'Preço por metro' : 'Preço'} de ${item.nome}`}>
+                  <button
+                    type="button"
+                    className="modelo-card__editar"
+                    onClick={() => abrir(item)}
+                    aria-label={`Editar ${item.nome}`}
+                    title={`Editar ${item.nome}`}
+                  >
+                    ✎
+                  </button>
+                  <label
+                    className="modelo-card__preco"
+                    aria-label={`${tecidos ? 'Preço por metro' : 'Preço'} de ${item.nome}`}
+                  >
                     <span>R$</span>
-                    <input key={`${item.id}-valor-${item.valor}`} type="number" min="0" step="0.01" defaultValue={Number(item.valor).toFixed(2)} disabled={salvandoItem !== null} onBlur={(event) => void salvarNumeroDoCard(event, item, 'valor')} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); event.currentTarget.blur(); } }} />
+                    <input
+                      key={`${item.id}-valor-${item.valor}`}
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      defaultValue={Number(item.valor).toFixed(2)}
+                      disabled={salvandoItem !== null}
+                      onBlur={(event) => void salvarNumeroDoCard(event, item, 'valor')}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter') {
+                          event.preventDefault();
+                          event.currentTarget.blur();
+                        }
+                      }}
+                    />
                   </label>
                 </div>
                 {!tecidos && <span className="modelo-card__tipo">♟ Adereço</span>}
                 <label className="modelo-card__metragem">
                   <span>{unidade}</span>
-                  <input key={`${item.id}-quantidade-${item.quantidade}`} className="estoque-item__quantidade" aria-label={`${unidade} ${item.nome}`} type="number" min="0" step={tecidos ? '0.01' : '1'} defaultValue={Number(item.quantidade).toFixed(tecidos ? 2 : 0)} disabled={salvandoItem !== null} onBlur={(event) => void salvarNumeroDoCard(event, item, 'quantidade')} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); event.currentTarget.blur(); } }} />
+                  <input
+                    key={`${item.id}-quantidade-${item.quantidade}`}
+                    className="estoque-item__quantidade"
+                    aria-label={`${unidade} ${item.nome}`}
+                    type="number"
+                    min="0"
+                    step={tecidos ? '0.01' : '1'}
+                    defaultValue={Number(item.quantidade).toFixed(tecidos ? 2 : 0)}
+                    disabled={salvandoItem !== null}
+                    onBlur={(event) => void salvarNumeroDoCard(event, item, 'quantidade')}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter') {
+                        event.preventDefault();
+                        event.currentTarget.blur();
+                      }
+                    }}
+                  />
                 </label>
                 <div className="modelo-card__base">
                   <div className="modelo-card__stepper">
-                    <button type="button" aria-label={`Adicionar ${tecidos ? '1 metro ao estoque de' : '1 unidade ao estoque de'} ${item.nome}`} title="Adicionar ao estoque" disabled={salvandoItem !== null} onClick={() => void ajustarQuantidade(item, 'entrada')}>+</button>
-                    <button type="button" aria-label={`Retirar ${tecidos ? '1 metro do estoque de' : '1 unidade do estoque de'} ${item.nome}`} title="Retirar do estoque" disabled={salvandoItem !== null || item.quantidade < 1} onClick={() => void ajustarQuantidade(item, 'saida')}>−</button>
+                    <button
+                      type="button"
+                      aria-label={`Adicionar ${tecidos ? '1 metro ao estoque de' : '1 unidade ao estoque de'} ${item.nome}`}
+                      title="Adicionar ao estoque"
+                      disabled={salvandoItem !== null}
+                      onClick={() => void ajustarQuantidade(item, 'entrada')}
+                    >
+                      +
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Retirar ${tecidos ? '1 metro do estoque de' : '1 unidade do estoque de'} ${item.nome}`}
+                      title="Retirar do estoque"
+                      disabled={salvandoItem !== null || item.quantidade < 1}
+                      onClick={() => void ajustarQuantidade(item, 'saida')}
+                    >
+                      −
+                    </button>
                   </div>
                   <div className="modelo-card__acoes">
-                    <button type="button" className={`botao botao--compacto ${item.desabilitado ? 'botao--sucesso' : 'botao--perigo'}`} disabled={salvandoItem !== null} onClick={() => void alternarStatus(item)}>{item.desabilitado ? 'Habilitar' : 'Desabilitar'}</button>
-                    <button type="button" className="botao botao--compacto botao--perigo" onClick={() => setItemParaExcluir(item)}>× Excluir</button>
+                    <button
+                      type="button"
+                      className={`botao botao--compacto ${item.desabilitado ? 'botao--sucesso' : 'botao--perigo'}`}
+                      disabled={salvandoItem !== null}
+                      onClick={() => void alternarStatus(item)}
+                    >
+                      {item.desabilitado ? 'Habilitar' : 'Desabilitar'}
+                    </button>
+                    <button
+                      type="button"
+                      className="botao botao--compacto botao--perigo"
+                      onClick={() => setItemParaExcluir(item)}
+                    >
+                      × Excluir
+                    </button>
                   </div>
                 </div>
               </div>
@@ -466,57 +604,171 @@ function EstoqueItens({ tipo }: { tipo: TipoEstoque }) {
           ))}
         </div>
       )}
-      {modal && <div className="modelo-modal-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) setModal(false); }}>
-        <form className="modelo-modal" onSubmit={salvar} aria-labelledby="estoque-item-modal-titulo">
-          <button className="modelo-modal__x" type="button" onClick={() => setModal(false)} aria-label="Fechar">×</button>
-          <h2 id="estoque-item-modal-titulo">{editando ? `Editar ${categoria}` : `Cadastrar ${categoria}`}</h2>
-          {erroModal && <div className="alerta alerta--erro modelo-modal__erro" role="alert">{erroModal}</div>}
-          <label className="campo"><span className="campo__rotulo">Nome do item</span><input required maxLength={100} value={form.nome} placeholder="Nome" onChange={(event) => setForm({ ...form, nome: event.target.value })} /></label>
-          <label className="campo">
-            <span className="campo__rotulo">{tecidos ? 'Imagem do item (Estampa):' : 'Imagem do item:'}</span>
-            <span className="modelo-modal__arquivo">
+      {modal && (
+        <div className="modelo-modal-overlay">
+          <button
+            type="button"
+            className="modelo-modal__fundo"
+            aria-label="Fechar cadastro de item"
+            onClick={() => setModal(false)}
+          />
+          <form
+            className="modelo-modal"
+            onSubmit={salvar}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="estoque-item-modal-titulo"
+          >
+            <button
+              className="modelo-modal__x"
+              type="button"
+              onClick={() => setModal(false)}
+              aria-label="Fechar"
+            >
+              ×
+            </button>
+            <h2 id="estoque-item-modal-titulo">
+              {editando ? `Editar ${categoria}` : `Cadastrar ${categoria}`}
+            </h2>
+            {erroModal && (
+              <div className="alerta alerta--erro modelo-modal__erro" role="alert">
+                {erroModal}
+              </div>
+            )}
+            <label className="campo">
+              <span className="campo__rotulo">Nome do item</span>
               <input
-                ref={inputFoto}
-                className="modelo-modal__arquivo-input"
-                required={!editando}
-                type="file"
-                accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
-                aria-label="Selecionar imagem"
-                onChange={(event) => selecionarFoto(event.target.files?.[0])}
+                required
+                maxLength={100}
+                value={form.nome}
+                placeholder="Nome"
+                onChange={(event) => setForm({ ...form, nome: event.target.value })}
               />
-              <button
-                className="modelo-modal__arquivo-botao"
-                type="button"
-                onClick={() => inputFoto.current?.click()}
-              >
-                Escolher arquivo
-              </button>
-              <span className="modelo-modal__arquivo-nome">
-                {foto?.name ?? (editando ? 'Imagem atual mantida' : 'Nenhum arquivo selecionado')}
+            </label>
+            <label className="campo">
+              <span className="campo__rotulo">
+                {tecidos ? 'Imagem do item (Estampa):' : 'Imagem do item:'}
               </span>
-            </span>
-            <small className="modelo-modal__ajuda">JPG, PNG ou WebP; até 5 MiB.</small>
-            {fotoPreview && <img className="modelo-modal__preview" src={fotoPreview} alt={`Prévia de ${categoria.toLowerCase()}`} />}
-          </label>
-          <div className="modelo-modal__linha">
-            <label className="campo"><span className="campo__rotulo">Valor R$:</span><input required type="number" min="0" step="0.01" value={form.valor} placeholder="R$ 0,00" onChange={(event) => setForm({ ...form, valor: event.target.value })} /></label>
-            <label className="campo"><span className="campo__rotulo">{tecidos ? (editando ? 'Metros atuais:' : 'Metros atual:') : 'Quantidade atual:'}</span><input required type="number" min="0" max={tecidos ? '99999999.99' : '2147483647'} step={tecidos ? '0.01' : '1'} value={form.quantidade} placeholder={tecidos ? 'Ex. 42,20' : 'Ex. 20'} onChange={(event) => setForm({ ...form, quantidade: event.target.value })} /></label>
-          </div>
-          <div className="modelo-modal__acoes"><button className="botao botao--secundario" type="button" onClick={() => setModal(false)}>Cancelar</button><button className="botao" disabled={salvando}>{salvando ? 'Salvando…' : editando ? 'Salvar alterações' : 'Salvar item'}</button></div>
-        </form>
-      </div>}
-      {itemParaExcluir && <div className="estoque-confirmacao__overlay" onMouseDown={(event) => { if (event.target === event.currentTarget && !excluindo) setItemParaExcluir(null); }}>
-        <section className="estoque-confirmacao" role="alertdialog" aria-modal="true" aria-labelledby="estoque-confirmacao-titulo" aria-describedby="estoque-confirmacao-descricao">
-          <button type="button" className="estoque-confirmacao__fechar" aria-label="Fechar" disabled={excluindo} onClick={() => setItemParaExcluir(null)}>×</button>
-          <h2 id="estoque-confirmacao-titulo" className="apenas-leitor">Confirmar exclusão</h2>
-          <p id="estoque-confirmacao-descricao">Tem certeza que deseja excluir o item do seu estoque? Ele deixará de estar disponível para os clientes.</p>
-          <div className="estoque-confirmacao__acoes">
-            <button type="button" disabled={excluindo} onClick={() => setItemParaExcluir(null)}>Cancelar</button>
-            <button type="button" disabled={excluindo} onClick={() => void excluir()}>{excluindo ? 'Excluindo…' : 'Excluir'}</button>
-          </div>
-        </section>
-      </div>}
-      {imagemAmpliada && <OverlayImagem imagem={imagemAmpliada} fechar={() => setImagemAmpliada(null)} />}
+              <span className="modelo-modal__arquivo">
+                <input
+                  ref={inputFoto}
+                  className="modelo-modal__arquivo-input"
+                  required={!editando}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+                  aria-label="Selecionar imagem"
+                  onChange={(event) => selecionarFoto(event.target.files?.[0])}
+                />
+                <button
+                  className="modelo-modal__arquivo-botao"
+                  type="button"
+                  onClick={() => inputFoto.current?.click()}
+                >
+                  Escolher arquivo
+                </button>
+                <span className="modelo-modal__arquivo-nome">
+                  {foto?.name ?? (editando ? 'Imagem atual mantida' : 'Nenhum arquivo selecionado')}
+                </span>
+              </span>
+              <small className="modelo-modal__ajuda">JPG, PNG ou WebP; até 5 MiB.</small>
+              {fotoPreview && (
+                <img
+                  className="modelo-modal__preview"
+                  src={fotoPreview}
+                  alt={`Prévia de ${categoria.toLowerCase()}`}
+                />
+              )}
+            </label>
+            <div className="modelo-modal__linha">
+              <label className="campo">
+                <span className="campo__rotulo">Valor R$:</span>
+                <input
+                  required
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={form.valor}
+                  placeholder="R$ 0,00"
+                  onChange={(event) => setForm({ ...form, valor: event.target.value })}
+                />
+              </label>
+              <label className="campo">
+                <span className="campo__rotulo">
+                  {tecidos ? (editando ? 'Metros atuais:' : 'Metros atual:') : 'Quantidade atual:'}
+                </span>
+                <input
+                  required
+                  type="number"
+                  min="0"
+                  max={tecidos ? '99999999.99' : '2147483647'}
+                  step={tecidos ? '0.01' : '1'}
+                  value={form.quantidade}
+                  placeholder={tecidos ? 'Ex. 42,20' : 'Ex. 20'}
+                  onChange={(event) => setForm({ ...form, quantidade: event.target.value })}
+                />
+              </label>
+            </div>
+            <div className="modelo-modal__acoes">
+              <button
+                className="botao botao--secundario"
+                type="button"
+                onClick={() => setModal(false)}
+              >
+                Cancelar
+              </button>
+              <button className="botao" type="submit" disabled={salvando}>
+                {salvando ? 'Salvando…' : editando ? 'Salvar alterações' : 'Salvar item'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+      {itemParaExcluir && (
+        <div className="estoque-confirmacao__overlay">
+          <button
+            type="button"
+            className="estoque-confirmacao__fundo"
+            aria-label="Fechar confirmação de exclusão"
+            disabled={excluindo}
+            onClick={() => setItemParaExcluir(null)}
+          />
+          <section
+            className="estoque-confirmacao"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="estoque-confirmacao-titulo"
+            aria-describedby="estoque-confirmacao-descricao"
+          >
+            <button
+              type="button"
+              className="estoque-confirmacao__fechar"
+              aria-label="Fechar"
+              disabled={excluindo}
+              onClick={() => setItemParaExcluir(null)}
+            >
+              ×
+            </button>
+            <h2 id="estoque-confirmacao-titulo" className="apenas-leitor">
+              Confirmar exclusão
+            </h2>
+            <p id="estoque-confirmacao-descricao">
+              Tem certeza que deseja excluir o item do seu estoque? Ele deixará de estar disponível
+              para os clientes.
+            </p>
+            <div className="estoque-confirmacao__acoes">
+              <button type="button" disabled={excluindo} onClick={() => setItemParaExcluir(null)}>
+                Cancelar
+              </button>
+              <button type="button" disabled={excluindo} onClick={() => void excluir()}>
+                {excluindo ? 'Excluindo…' : 'Excluir'}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
+      {imagemAmpliada && (
+        <OverlayImagem imagem={imagemAmpliada} fechar={() => setImagemAmpliada(null)} />
+      )}
     </section>
   );
 }
@@ -542,11 +794,15 @@ export function EstoqueModelos() {
       setErro('');
     } catch (e) {
       setErro(e instanceof Error ? e.message : 'Não foi possível carregar os modelos.');
-    } finally { setCarregando(false); }
+    } finally {
+      setCarregando(false);
+    }
   }, []);
 
   /* oxlint-disable react(set-state-in-effect) -- loading remote data is the effect's purpose */
-  useEffect(() => { void carregar(); }, [carregar]);
+  useEffect(() => {
+    void carregar();
+  }, [carregar]);
   /* oxlint-enable react(set-state-in-effect) */
 
   useAutoDismiss(sucesso, setSucesso);
@@ -556,7 +812,17 @@ export function EstoqueModelos() {
     setErro('');
     setSucesso('');
     setEditando(modelo ?? null);
-    setForm(modelo ? { nome: modelo.nome, parte: modelo.parte, valor: modelo.valor, metragem_media_m: modelo.metragem_media_m, svg_url: modelo.svg_url } : vazio);
+    setForm(
+      modelo
+        ? {
+            nome: modelo.nome,
+            parte: modelo.parte,
+            valor: modelo.valor,
+            metragem_media_m: modelo.metragem_media_m,
+            svg_url: modelo.svg_url,
+          }
+        : vazio,
+    );
     setModal(true);
   }
 
@@ -575,7 +841,10 @@ export function EstoqueModelos() {
         setErroModal('O arquivo selecionado não contém um SVG válido.');
         return;
       }
-      setForm((atual) => ({ ...atual, svg_url: `data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(svg)))}` }));
+      setForm((atual) => ({
+        ...atual,
+        svg_url: `data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(svg)))}`,
+      }));
     } catch {
       setErroModal('Não foi possível ler o arquivo selecionado. Tente escolher o SVG novamente.');
     }
@@ -591,22 +860,40 @@ export function EstoqueModelos() {
     }
     setSalvando(true);
     try {
-      const body = { nome: form.nome.trim(), parte: form.parte, valor: Number(form.valor), metragem_media_m: Number(form.metragem_media_m), svg_url: form.svg_url };
-      await request<Modelo>(editando ? `/api/gestao/modelos/${editando.id}` : '/api/gestao/modelos', {
-        method: editando ? 'PATCH' : 'POST', body: JSON.stringify(body),
-      });
+      const body = {
+        nome: form.nome.trim(),
+        parte: form.parte,
+        valor: Number(form.valor),
+        metragem_media_m: Number(form.metragem_media_m),
+        svg_url: form.svg_url,
+      };
+      await request<Modelo>(
+        editando ? `/api/gestao/modelos/${editando.id}` : '/api/gestao/modelos',
+        {
+          method: editando ? 'PATCH' : 'POST',
+          body: JSON.stringify(body),
+        },
+      );
       setModal(false);
       setSucesso(editando ? 'Modelo atualizado com sucesso.' : 'Modelo cadastrado com sucesso.');
       await carregar();
-    } catch (e) { setErroModal(e instanceof Error ? e.message : 'Não foi possível salvar o modelo.'); }
-    finally { setSalvando(false); }
+    } catch (e) {
+      setErroModal(e instanceof Error ? e.message : 'Não foi possível salvar o modelo.');
+    } finally {
+      setSalvando(false);
+    }
   }
 
   async function habilitar(modelo: Modelo) {
     try {
-      await request(`/api/gestao/modelos/${modelo.id}/habilitado`, { method: 'PATCH', body: JSON.stringify({ habilitado: !modelo.habilitado }) });
+      await request(`/api/gestao/modelos/${modelo.id}/habilitado`, {
+        method: 'PATCH',
+        body: JSON.stringify({ habilitado: !modelo.habilitado }),
+      });
       await carregar();
-    } catch (e) { setErro(e instanceof Error ? e.message : 'Não foi possível alterar o status.'); }
+    } catch (e) {
+      setErro(e instanceof Error ? e.message : 'Não foi possível alterar o status.');
+    }
   }
 
   async function atualizarCampoModelo(
@@ -623,7 +910,7 @@ export function EstoqueModelos() {
         method: 'PATCH',
         body: JSON.stringify({ [campo]: valor }),
       });
-      setModelos((atuais) => atuais.map((item) => item.id === atualizado.id ? atualizado : item));
+      setModelos((atuais) => atuais.map((item) => (item.id === atualizado.id ? atualizado : item)));
       return true;
     } catch (e) {
       setErro(e instanceof Error ? e.message : 'Não foi possível atualizar o modelo.');
@@ -651,7 +938,11 @@ export function EstoqueModelos() {
     const minimo = campo === 'valor' ? 0 : 0.01;
     if (input.value.trim() === '' || !Number.isFinite(valor) || valor < minimo) {
       input.value = String(original);
-      setErro(campo === 'valor' ? 'Informe um valor igual ou maior que zero.' : 'A metragem deve ser maior que zero.');
+      setErro(
+        campo === 'valor'
+          ? 'Informe um valor igual ou maior que zero.'
+          : 'A metragem deve ser maior que zero.',
+      );
       return;
     }
     if (valor === original) return;
@@ -678,77 +969,316 @@ export function EstoqueModelos() {
   return (
     <section className="estoque-modelos" aria-label="Modelos cadastrados">
       <EstoqueAbas onCadastrar={() => abrir()} />
-      {sucesso && <div className="alerta alerta--sucesso" role="status">{sucesso}</div>}
-      {erro && <div className="alerta alerta--erro" role="alert">{erro}<button className="estoque-modelos__fechar-erro" onClick={() => setErro('')} aria-label="Fechar erro">×</button></div>}
-      {carregando ? <p className="texto-suave">Carregando modelos…</p> : modelos.length === 0 ? <p className="texto-suave">Nenhum modelo cadastrado.</p> : (
+      {sucesso && (
+        <div className="alerta alerta--sucesso" role="status">
+          {sucesso}
+        </div>
+      )}
+      {erro && (
+        <div className="alerta alerta--erro" role="alert">
+          {erro}
+          <button
+            className="estoque-modelos__fechar-erro"
+            onClick={() => setErro('')}
+            aria-label="Fechar erro"
+          >
+            ×
+          </button>
+        </div>
+      )}
+      {carregando ? (
+        <p className="texto-suave">Carregando modelos…</p>
+      ) : modelos.length === 0 ? (
+        <p className="texto-suave">Nenhum modelo cadastrado.</p>
+      ) : (
         <div className="estoque-modelos__lista">
           {modelos.map((modelo) => (
-            <article className={`modelo-card${modelo.habilitado ? '' : ' modelo-card--inativo'}`} key={modelo.id}>
+            <article
+              className={`modelo-card${modelo.habilitado ? '' : ' modelo-card--inativo'}`}
+              key={modelo.id}
+            >
               <button
                 type="button"
                 className="modelo-card__quadro modelo-card__quadro--modelo modelo-card__quadro--ampliavel"
-                onClick={() => setImagemAmpliada({
-                  src: urlDaImagemSvg(modelo.svg_url),
-                  alt: `Modelo ${modelo.nome}`,
-                })}
+                onClick={() =>
+                  setImagemAmpliada({
+                    src: urlDaImagemSvg(modelo.svg_url),
+                    alt: `Modelo ${modelo.nome}`,
+                  })
+                }
                 aria-label={`Ampliar imagem do modelo ${modelo.nome}`}
               >
-                <img className="modelo-card__imagem-fundo" src={urlDaImagemSvg(modelo.svg_url)} alt="" aria-hidden="true" />
-                <img className="modelo-card__imagem" src={urlDaImagemSvg(modelo.svg_url)} alt={`Modelo ${modelo.nome}`} />
+                <img
+                  className="modelo-card__imagem-fundo"
+                  src={urlDaImagemSvg(modelo.svg_url)}
+                  alt=""
+                  aria-hidden="true"
+                />
+                <img
+                  className="modelo-card__imagem"
+                  src={urlDaImagemSvg(modelo.svg_url)}
+                  alt={`Modelo ${modelo.nome}`}
+                />
               </button>
               <div className="modelo-card__conteudo">
                 <div className="modelo-card__titulo">
                   <strong>{modelo.nome}</strong>
-                  <button type="button" className="modelo-card__editar" onClick={() => abrir(modelo)} aria-label={`Editar nome e imagem de ${modelo.nome}`} title="Editar nome e imagem">✎</button>
-                  <label className="modelo-card__preco" aria-label={`Valor unitário de ${modelo.nome}`}>
+                  <button
+                    type="button"
+                    className="modelo-card__editar"
+                    onClick={() => abrir(modelo)}
+                    aria-label={`Editar nome e imagem de ${modelo.nome}`}
+                    title="Editar nome e imagem"
+                  >
+                    ✎
+                  </button>
+                  <label
+                    className="modelo-card__preco"
+                    aria-label={`Valor unitário de ${modelo.nome}`}
+                  >
                     <span>R$</span>
-                    <input key={`${modelo.id}-valor-${modelo.valor}`} aria-label={`Valor unitário de ${modelo.nome}`} type="number" min="0" step="0.01" defaultValue={Number(modelo.valor).toFixed(2)} disabled={salvandoModelo !== null} onBlur={(event) => void salvarNumeroDoCard(event, modelo, 'valor')} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); event.currentTarget.blur(); } }} />
+                    <input
+                      key={`${modelo.id}-valor-${modelo.valor}`}
+                      aria-label={`Valor unitário de ${modelo.nome}`}
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      defaultValue={Number(modelo.valor).toFixed(2)}
+                      disabled={salvandoModelo !== null}
+                      onBlur={(event) => void salvarNumeroDoCard(event, modelo, 'valor')}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter') {
+                          event.preventDefault();
+                          event.currentTarget.blur();
+                        }
+                      }}
+                    />
                   </label>
                 </div>
-                <span className="modelo-card__tipo">♟ Modelo {modelo.parte === 'CIMA' ? 'Top' : 'Calcinha'}</span>
+                <span className="modelo-card__tipo">
+                  ♟ Modelo {modelo.parte === 'CIMA' ? 'Top' : 'Calcinha'}
+                </span>
                 <label className="modelo-card__metragem">
                   <span>Metros para a confecção:</span>
-                  <input key={`${modelo.id}-metros-${modelo.metragem_media_m}`} aria-label={`Metros para confecção de ${modelo.nome}`} type="number" min="0.01" step="0.01" defaultValue={Number(modelo.metragem_media_m).toFixed(2)} disabled={salvandoModelo !== null} onBlur={(event) => void salvarNumeroDoCard(event, modelo, 'metragem_media_m')} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); event.currentTarget.blur(); } }} />
+                  <input
+                    key={`${modelo.id}-metros-${modelo.metragem_media_m}`}
+                    aria-label={`Metros para confecção de ${modelo.nome}`}
+                    type="number"
+                    min="0.01"
+                    step="0.01"
+                    defaultValue={Number(modelo.metragem_media_m).toFixed(2)}
+                    disabled={salvandoModelo !== null}
+                    onBlur={(event) => void salvarNumeroDoCard(event, modelo, 'metragem_media_m')}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter') {
+                        event.preventDefault();
+                        event.currentTarget.blur();
+                      }
+                    }}
+                  />
                 </label>
                 <div className="modelo-card__base">
                   <div className="modelo-card__stepper">
-                    <button type="button" aria-label={`Aumentar metragem de ${modelo.nome} em 1 metro`} title="Aumentar 1 metro" disabled={salvandoModelo !== null} onClick={() => void ajustarMetragem(modelo, 1)}>+</button>
-                    <button type="button" aria-label={`Diminuir metragem de ${modelo.nome} em 1 metro`} title="Diminuir 1 metro" disabled={salvandoModelo !== null || Number(modelo.metragem_media_m) - 1 < 0.01} onClick={() => void ajustarMetragem(modelo, -1)}>−</button>
+                    <button
+                      type="button"
+                      aria-label={`Aumentar metragem de ${modelo.nome} em 1 metro`}
+                      title="Aumentar 1 metro"
+                      disabled={salvandoModelo !== null}
+                      onClick={() => void ajustarMetragem(modelo, 1)}
+                    >
+                      +
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Diminuir metragem de ${modelo.nome} em 1 metro`}
+                      title="Diminuir 1 metro"
+                      disabled={
+                        salvandoModelo !== null || Number(modelo.metragem_media_m) - 1 < 0.01
+                      }
+                      onClick={() => void ajustarMetragem(modelo, -1)}
+                    >
+                      −
+                    </button>
                   </div>
-                  <div className="modelo-card__acoes"><button className={`botao botao--compacto ${modelo.habilitado ? 'botao--perigo' : 'botao--sucesso'}`} onClick={() => void habilitar(modelo)}>{modelo.habilitado ? 'Desabilitar' : 'Habilitar'}</button><button className="botao botao--compacto botao--perigo" onClick={() => setModeloParaExcluir(modelo)}>× Excluir</button></div>
+                  <div className="modelo-card__acoes">
+                    <button
+                      className={`botao botao--compacto ${modelo.habilitado ? 'botao--perigo' : 'botao--sucesso'}`}
+                      onClick={() => void habilitar(modelo)}
+                    >
+                      {modelo.habilitado ? 'Desabilitar' : 'Habilitar'}
+                    </button>
+                    <button
+                      className="botao botao--compacto botao--perigo"
+                      onClick={() => setModeloParaExcluir(modelo)}
+                    >
+                      × Excluir
+                    </button>
+                  </div>
                 </div>
               </div>
             </article>
           ))}
         </div>
       )}
-      {modal && <div className="modelo-modal-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) setModal(false); }}>
-        <form className="modelo-modal" onSubmit={salvar} aria-labelledby="modelo-modal-titulo">
-          <button className="modelo-modal__x" type="button" onClick={() => setModal(false)} aria-label="Fechar">×</button>
-          <h2 id="modelo-modal-titulo">{editando ? 'Editar Modelo' : 'Cadastrar Modelo'}</h2>
-          {erroModal && <div className="alerta alerta--erro modelo-modal__erro" role="alert">{erroModal}</div>}
-          <label className="campo"><span className="campo__rotulo">Nome do produto</span><input required maxLength={100} value={form.nome} placeholder="Nome" onChange={(e) => setForm({ ...form, nome: e.target.value })} /></label>
-          <label className="campo"><span className="campo__rotulo">Imagem do item (SVG):</span><input required={!form.svg_url} type="file" accept="image/svg+xml,.svg" onChange={(e) => void selecionarImagem(e.target.files?.[0])} /><small className="modelo-modal__ajuda">Selecione um arquivo .svg; PNG e JPG não são aceitos.</small>{form.svg_url && <img className="modelo-modal__preview" src={urlDaImagemSvg(form.svg_url)} alt="Prévia do modelo" />}</label>
-          <div className="modelo-modal__linha">
-            <label className="campo"><span className="campo__rotulo">Tipo:</span><select value={form.parte} onChange={(e) => setForm({ ...form, parte: e.target.value as ModeloForm['parte'] })}><option value="CIMA">Top</option><option value="BAIXO">Calcinha</option></select></label>
-            <label className="campo"><span className="campo__rotulo">Valor Unitário R$:</span><input required type="number" min="0" step="0.10" value={form.valor} onChange={(e) => setForm({ ...form, valor: Number(e.target.value) })} /></label>
-          </div>
-          <label className="campo"><span className="campo__rotulo">Metros de tecido para o modelo (m):</span><input required type="number" min="0.01" step="0.01" value={form.metragem_media_m} onChange={(e) => setForm({ ...form, metragem_media_m: Number(e.target.value) })} /></label>
-          <div className="modelo-modal__acoes"><button className="botao botao--secundario" type="button" onClick={() => setModal(false)}>Cancelar</button><button className="botao" disabled={salvando}>{salvando ? 'Salvando…' : editando ? 'Salvar alterações' : 'Salvar Item'}</button></div>
-        </form>
-      </div>}
-      {modeloParaExcluir && <div className="estoque-confirmacao__overlay" onMouseDown={(event) => { if (event.target === event.currentTarget && !excluindoModelo) setModeloParaExcluir(null); }}>
-        <section className="estoque-confirmacao" role="alertdialog" aria-modal="true" aria-labelledby="modelo-exclusao-titulo" aria-describedby="modelo-exclusao-descricao">
-          <button type="button" className="estoque-confirmacao__fechar" aria-label="Fechar" disabled={excluindoModelo} onClick={() => setModeloParaExcluir(null)}>×</button>
-          <h2 id="modelo-exclusao-titulo" className="apenas-leitor">Confirmar exclusão do modelo</h2>
-          <p id="modelo-exclusao-descricao">Tem certeza que deseja excluir o item do seu estoque? Ele deixará de estar disponível para os clientes.</p>
-          <div className="estoque-confirmacao__acoes">
-            <button type="button" disabled={excluindoModelo} onClick={() => setModeloParaExcluir(null)}>Cancelar</button>
-            <button type="button" disabled={excluindoModelo} onClick={() => void excluir()}>{excluindoModelo ? 'Excluindo…' : 'Excluir'}</button>
-          </div>
-        </section>
-      </div>}
-      {imagemAmpliada && <OverlayImagem imagem={imagemAmpliada} fechar={() => setImagemAmpliada(null)} />}
+      {modal && (
+        <div className="modelo-modal-overlay">
+          <button
+            type="button"
+            className="modelo-modal__fundo"
+            aria-label="Fechar cadastro de modelo"
+            onClick={() => setModal(false)}
+          />
+          <form
+            className="modelo-modal"
+            onSubmit={salvar}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modelo-modal-titulo"
+          >
+            <button
+              className="modelo-modal__x"
+              type="button"
+              onClick={() => setModal(false)}
+              aria-label="Fechar"
+            >
+              ×
+            </button>
+            <h2 id="modelo-modal-titulo">{editando ? 'Editar Modelo' : 'Cadastrar Modelo'}</h2>
+            {erroModal && (
+              <div className="alerta alerta--erro modelo-modal__erro" role="alert">
+                {erroModal}
+              </div>
+            )}
+            <label className="campo">
+              <span className="campo__rotulo">Nome do produto</span>
+              <input
+                required
+                maxLength={100}
+                value={form.nome}
+                placeholder="Nome"
+                onChange={(e) => setForm({ ...form, nome: e.target.value })}
+              />
+            </label>
+            <label className="campo">
+              <span className="campo__rotulo">Imagem do item (SVG):</span>
+              <input
+                required={!form.svg_url}
+                type="file"
+                accept="image/svg+xml,.svg"
+                onChange={(e) => void selecionarImagem(e.target.files?.[0])}
+              />
+              <small className="modelo-modal__ajuda">
+                Selecione um arquivo .svg; PNG e JPG não são aceitos.
+              </small>
+              {form.svg_url && (
+                <img
+                  className="modelo-modal__preview"
+                  src={urlDaImagemSvg(form.svg_url)}
+                  alt="Prévia do modelo"
+                />
+              )}
+            </label>
+            <div className="modelo-modal__linha">
+              <label className="campo">
+                <span className="campo__rotulo">Tipo:</span>
+                <select
+                  value={form.parte}
+                  onChange={(e) =>
+                    setForm({ ...form, parte: e.target.value as ModeloForm['parte'] })
+                  }
+                >
+                  <option value="CIMA">Top</option>
+                  <option value="BAIXO">Calcinha</option>
+                </select>
+              </label>
+              <label className="campo">
+                <span className="campo__rotulo">Valor Unitário R$:</span>
+                <input
+                  required
+                  type="number"
+                  min="0"
+                  step="0.10"
+                  value={form.valor}
+                  onChange={(e) => setForm({ ...form, valor: Number(e.target.value) })}
+                />
+              </label>
+            </div>
+            <label className="campo">
+              <span className="campo__rotulo">Metros de tecido para o modelo (m):</span>
+              <input
+                required
+                type="number"
+                min="0.01"
+                step="0.01"
+                value={form.metragem_media_m}
+                onChange={(e) => setForm({ ...form, metragem_media_m: Number(e.target.value) })}
+              />
+            </label>
+            <div className="modelo-modal__acoes">
+              <button
+                className="botao botao--secundario"
+                type="button"
+                onClick={() => setModal(false)}
+              >
+                Cancelar
+              </button>
+              <button className="botao" type="submit" disabled={salvando}>
+                {salvando ? 'Salvando…' : editando ? 'Salvar alterações' : 'Salvar Item'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+      {modeloParaExcluir && (
+        <div className="estoque-confirmacao__overlay">
+          <button
+            type="button"
+            className="estoque-confirmacao__fundo"
+            aria-label="Fechar confirmação de exclusão do modelo"
+            disabled={excluindoModelo}
+            onClick={() => setModeloParaExcluir(null)}
+          />
+          <section
+            className="estoque-confirmacao"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="modelo-exclusao-titulo"
+            aria-describedby="modelo-exclusao-descricao"
+          >
+            <button
+              type="button"
+              className="estoque-confirmacao__fechar"
+              aria-label="Fechar"
+              disabled={excluindoModelo}
+              onClick={() => setModeloParaExcluir(null)}
+            >
+              ×
+            </button>
+            <h2 id="modelo-exclusao-titulo" className="apenas-leitor">
+              Confirmar exclusão do modelo
+            </h2>
+            <p id="modelo-exclusao-descricao">
+              Tem certeza que deseja excluir o item do seu estoque? Ele deixará de estar disponível
+              para os clientes.
+            </p>
+            <div className="estoque-confirmacao__acoes">
+              <button
+                type="button"
+                disabled={excluindoModelo}
+                onClick={() => setModeloParaExcluir(null)}
+              >
+                Cancelar
+              </button>
+              <button type="button" disabled={excluindoModelo} onClick={() => void excluir()}>
+                {excluindoModelo ? 'Excluindo…' : 'Excluir'}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
+      {imagemAmpliada && (
+        <OverlayImagem imagem={imagemAmpliada} fechar={() => setImagemAmpliada(null)} />
+      )}
     </section>
   );
 }

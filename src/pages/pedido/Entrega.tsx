@@ -64,6 +64,11 @@ function nomeModalidade(modalidade: ModalidadeFrete): string {
   return modalidade === 'sedex' ? 'SEDEX' : 'Padrão';
 }
 
+function formatarCep(valor: string): string {
+  const digitos = valor.replace(/\D/g, '').slice(0, 8);
+  return digitos.length > 5 ? `${digitos.slice(0, 5)}-${digitos.slice(5)}` : digitos;
+}
+
 function conjuntoCompleto(conjunto: ConjuntoPedidoBody): conjunto is ConjuntoPedidoCompleto {
   return Boolean(conjunto.id_tecido && conjunto.cima.id_modelo && conjunto.baixo.id_modelo);
 }
@@ -250,7 +255,7 @@ export function Entrega() {
     setCarregandoFrete(false);
     setDadosEntrega((atual) => ({
       ...atual,
-      cep: valor,
+      cep: valor.replace(/\D/g, '').slice(0, 8),
       rua: '',
       ruaViaCep: false,
       bairro: '',
@@ -560,7 +565,7 @@ export function Entrega() {
                 maxLength={9}
                 placeholder="00000-000"
                 required
-                value={dadosEntrega.cep}
+                value={formatarCep(dadosEntrega.cep)}
                 onChange={(evento) => atualizarCep(evento.target.value)}
               />
             </label>
@@ -620,11 +625,15 @@ export function Entrega() {
                 <input
                   autoComplete="address-line2"
                   disabled={dadosEntrega.semNumero}
-                  maxLength={20}
+                  inputMode="numeric"
+                  maxLength={5}
                   required={!dadosEntrega.semNumero}
                   value={dadosEntrega.semNumero ? 'S/N' : dadosEntrega.numero}
                   onChange={(evento) =>
-                    setDadosEntrega((atual) => ({ ...atual, numero: evento.target.value }))
+                    setDadosEntrega((atual) => ({
+                      ...atual,
+                      numero: evento.target.value.replace(/\D/g, '').slice(0, 5),
+                    }))
                   }
                 />
               </label>

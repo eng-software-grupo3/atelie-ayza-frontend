@@ -34,7 +34,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [carregando, setCarregando] = useState(() => {
     // O callback tem os próprios tokens e cuida da sessão; restaurar a antiga
     // aqui poderia apagá-los em caso de refresh vencido.
-    if (window.location.pathname.replace(/\/+$/, '') === '/auth/callback') return false;
+    const pathname = window.location.pathname;
+    let fimDoCaminho = pathname.length;
+    while (fimDoCaminho > 0 && pathname.charCodeAt(fimDoCaminho - 1) === 47) {
+      fimDoCaminho -= 1;
+    }
+    if (pathname.slice(0, fimDoCaminho) === '/auth/callback') return false;
     return lerSessao() !== null;
   });
   const restauracao = useRef<Promise<AuthUser | null> | null>(null);

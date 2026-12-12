@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { FotoReferenciaPedido } from '../../components/FotoReferenciaPedido.tsx';
 import { PedidoPreview } from '../../components/PedidoPreview.tsx';
 import { StatusPedido } from '../../components/StatusPedido.tsx';
@@ -35,7 +35,6 @@ function calcularDespacho(entrega: string, prazoDias: number | undefined): strin
 }
 
 function PedidoCardGestao({ pedido }: { pedido: PedidoGestaoResumo }) {
-  const navegar = useNavigate();
   const [detalhe, setDetalhe] = useState<PedidoGestaoDetalhe | null>(null);
   const [erroPrevia, setErroPrevia] = useState(false);
 
@@ -56,27 +55,9 @@ function PedidoCardGestao({ pedido }: { pedido: PedidoGestaoResumo }) {
   const conjunto = detalhe?.conjuntos[0];
 
   return (
-    <article
-      className="gestao-pedido-card gestao-pedido-card--clicavel"
-      role="link"
-      tabIndex={0}
-      aria-label={`Ver detalhes do pedido ${pedido.num_pedido}, de ${pedido.cliente.nome}`}
-      onClick={(evento) => {
-        if ((evento.target as HTMLElement).closest('button, a, input, select, textarea')) return;
-        navegar(`/gestao/pedidos/${encodeURIComponent(pedido.id)}`);
-      }}
-      onKeyDown={(evento) => {
-        if (evento.target !== evento.currentTarget) return;
-        if (evento.key === 'Enter' || evento.key === ' ') {
-          evento.preventDefault();
-          navegar(`/gestao/pedidos/${encodeURIComponent(pedido.id)}`);
-        }
-      }}
-    >
+    <article className="gestao-pedido-card">
       <header className="gestao-pedido-card__principal">
-        <h2>
-          Pedido {pedido.num_pedido}
-        </h2>
+        <h2>Pedido {pedido.num_pedido}</h2>
         <StatusPedido status={pedido.status} />
       </header>
 
@@ -128,11 +109,13 @@ function PedidoCardGestao({ pedido }: { pedido: PedidoGestaoResumo }) {
 
       <footer className="gestao-pedido-card__rodape">
         <span>Criado em: {formatarDataPedido(pedido.data_pedido)}</span>
-        <Link to={`/gestao/pedidos/${encodeURIComponent(pedido.id)}`}>
+        <Link
+          to={`/gestao/pedidos/${encodeURIComponent(pedido.id)}`}
+          aria-label={`Gerenciar pedido ${pedido.num_pedido}, de ${pedido.cliente.nome}`}
+        >
           Gerenciar Pedido <span aria-hidden="true">&gt;</span>
         </Link>
       </footer>
-
     </article>
   );
 }

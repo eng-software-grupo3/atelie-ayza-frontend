@@ -77,7 +77,9 @@ const fonte = fontes.map((arquivo) => readFileSync(arquivo, 'utf8')).join('\n');
 const classes = classesDoCss(css);
 const semUso = classes.filter((classe) => !ehDinamica(classe) && !estaEmUso(classe, fonte));
 
-console.log(`${CSS.length} arquivos CSS: ${classes.length} classes, ${fontes.length} arquivos varridos.`);
+console.log(
+  `${CSS.length} arquivos CSS: ${classes.length} classes, ${fontes.length} arquivos varridos.`,
+);
 
 if (semUso.length === 0) {
   console.log('Nenhuma classe sem uso. 👌');

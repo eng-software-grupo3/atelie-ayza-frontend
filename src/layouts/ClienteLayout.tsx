@@ -20,7 +20,11 @@ export function ClienteLayout() {
       : Boolean(botaoSair);
     if (!saiDoFluxo) return;
 
-    if (!window.confirm('Se sair da montagem, os dados deste pedido serão perdidos. Deseja continuar?')) {
+    if (
+      !window.confirm(
+        'Se sair da montagem, os dados deste pedido serão perdidos. Deseja continuar?',
+      )
+    ) {
       evento.preventDefault();
       evento.stopPropagation();
     }

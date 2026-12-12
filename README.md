@@ -6,11 +6,11 @@ Este guia explica o que o sistema faz, como iniciar os dois projetos no computad
 
 ## Visão geral do sistema
 
-| Área | O que oferece |
-| --- | --- |
-| Página inicial | Apresentação do ateliê, catálogo e acesso ao login. |
-| Cliente | Montagem de um pedido em etapas, escolha de entrega e acompanhamento dos pedidos. |
-| Gestão | Dashboard, acompanhamento de pedidos, estoque de tecidos/adereços/modelos e agenda. |
+| Área           | O que oferece                                                                       |
+| -------------- | ----------------------------------------------------------------------------------- |
+| Página inicial | Apresentação do ateliê, catálogo e acesso ao login.                                 |
+| Cliente        | Montagem de um pedido em etapas, escolha de entrega e acompanhamento dos pedidos.   |
+| Gestão         | Dashboard, acompanhamento de pedidos, estoque de tecidos/adereços/modelos e agenda. |
 
 O frontend cuida das telas e da navegação. A API autentica as contas, aplica as regras do sistema e lê/grava os dados no banco.
 
@@ -24,12 +24,12 @@ As etapas e seus rótulos ficam organizados em `src/data/etapas.ts`. As rotas e 
 
 Durante o desenvolvimento local, os serviços usam estas portas:
 
-| Serviço | Endereço | Projeto |
-| --- | --- | --- |
-| Frontend (Vite) | `http://localhost:5173` | `atelie-ayza-frontend` |
-| API (NestJS) | `http://localhost:3000` | `atelie-ayza-backend` |
-| Documentação da API (Swagger) | `http://localhost:3000/api/docs` | `atelie-ayza-backend` |
-| PostgreSQL | `localhost:5432` | normalmente iniciado pelo Docker |
+| Serviço                       | Endereço                         | Projeto                          |
+| ----------------------------- | -------------------------------- | -------------------------------- |
+| Frontend (Vite)               | `http://localhost:5173`          | `atelie-ayza-frontend`           |
+| API (NestJS)                  | `http://localhost:3000`          | `atelie-ayza-backend`            |
+| Documentação da API (Swagger) | `http://localhost:3000/api/docs` | `atelie-ayza-backend`            |
+| PostgreSQL                    | `localhost:5432`                 | normalmente iniciado pelo Docker |
 
 No modo local, o navegador acessa o frontend. O Vite encaminha as chamadas `/api`, `/auth` e `/uploads` para a API na porta `3000`; a API acessa o PostgreSQL na porta `5432`.
 
@@ -172,23 +172,23 @@ src/
 
 ### Frontend (`atelie-ayza-frontend`)
 
-| Comando | Para que serve |
-| --- | --- |
-| `npm run dev` | Inicia o Vite para desenvolvimento. |
-| `npm run build` | Verifica os tipos e gera o build de produção. |
-| `npm run preview` | Serve localmente o build gerado. |
-| `npm run lint` | Executa o Oxlint. |
-| `npm run css:check` | Procura seletores CSS sem uso. |
+| Comando             | Para que serve                                |
+| ------------------- | --------------------------------------------- |
+| `npm run dev`       | Inicia o Vite para desenvolvimento.           |
+| `npm run build`     | Verifica os tipos e gera o build de produção. |
+| `npm run preview`   | Serve localmente o build gerado.              |
+| `npm run lint`      | Executa o Oxlint.                             |
+| `npm run css:check` | Procura seletores CSS sem uso.                |
 
 ### Backend (`atelie-ayza-backend`)
 
-| Comando | Para que serve |
-| --- | --- |
-| `npm run db:start` | Inicia o PostgreSQL pelo Docker Compose. |
-| `npm run db:stop` | Para o container do banco. |
-| `npm run start:dev` | Inicia a API em modo de desenvolvimento. |
-| `npm run seed` | Popula os dados iniciais de demonstração. |
-| `npm run test` | Executa os testes do backend. |
+| Comando             | Para que serve                            |
+| ------------------- | ----------------------------------------- |
+| `npm run db:start`  | Inicia o PostgreSQL pelo Docker Compose.  |
+| `npm run db:stop`   | Para o container do banco.                |
+| `npm run start:dev` | Inicia a API em modo de desenvolvimento.  |
+| `npm run seed`      | Popula os dados iniciais de demonstração. |
+| `npm run test`      | Executa os testes do backend.             |
 
 ## Segurança
 

@@ -25,7 +25,10 @@ export async function enviarFotoReferenciaPedido(arquivo: File): Promise<string>
   return resposta.foto_cliente;
 }
 
-export async function baixarFotoReferenciaPedido(idPedido: string, idConjunto: string): Promise<Blob> {
+export async function baixarFotoReferenciaPedido(
+  idPedido: string,
+  idConjunto: string,
+): Promise<Blob> {
   const caminho = `/api/pedidos/${encodeURIComponent(idPedido)}/conjuntos/${encodeURIComponent(idConjunto)}/foto`;
   const resposta = await apiFetch(caminho);
   if (!resposta.ok) {
@@ -76,11 +79,11 @@ export type PedidoResumo = {
   status: string;
   data_pedido: string;
   data_entrega_prevista: string;
-  preco_final: number;
+  preco_final: number | null;
   preco_frete: number;
   modalidade_frete: string;
-  valor_parcela_1: number;
-  valor_parcela_2: number;
+  valor_parcela_1: number | null;
+  valor_parcela_2: number | null;
   motivo_recusa_cancelamento: string | null;
 };
 
