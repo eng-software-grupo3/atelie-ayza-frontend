@@ -10,8 +10,7 @@ type ModelosPorParte = {
 };
 
 export function Modelo() {
-  const { rascunho, setRascunho, catalogos, setCatalogos } =
-    useOutletContext<ContextoPedido>();
+  const { rascunho, setRascunho, catalogos, setCatalogos } = useOutletContext<ContextoPedido>();
   const [modelos, setModelos] = useState<ModelosPorParte>({ cima: [], baixo: [] });
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState('');
@@ -20,9 +19,7 @@ export function Modelo() {
   useEffect(() => {
     let ativo = true;
 
-    const carregar = catalogos.modelos
-      ? Promise.resolve(catalogos.modelos)
-      : carregarModelos();
+    const carregar = catalogos.modelos ? Promise.resolve(catalogos.modelos) : carregarModelos();
 
     void carregar
       .then((resposta) => {
@@ -46,7 +43,8 @@ export function Modelo() {
         }));
       })
       .catch((e: unknown) => {
-        if (ativo) setErro(e instanceof Error ? e.message : 'Não foi possível carregar os modelos.');
+        if (ativo)
+          setErro(e instanceof Error ? e.message : 'Não foi possível carregar os modelos.');
       })
       .finally(() => {
         if (ativo) setCarregando(false);
@@ -59,7 +57,8 @@ export function Modelo() {
   /* oxlint-enable react(set-state-in-effect) */
 
   const modeloCima = modelos.cima.find((modelo) => modelo.id === rascunho.cima.id_modelo) ?? null;
-  const modeloBaixo = modelos.baixo.find((modelo) => modelo.id === rascunho.baixo.id_modelo) ?? null;
+  const modeloBaixo =
+    modelos.baixo.find((modelo) => modelo.id === rascunho.baixo.id_modelo) ?? null;
   const tecido = catalogos.tecidos?.find((item) => item.id === rascunho.id_tecido) ?? null;
   const totalModelos = Number(modeloCima?.valor ?? 0) + Number(modeloBaixo?.valor ?? 0);
 
@@ -115,7 +114,11 @@ export function Modelo() {
         tecido={tecido}
         carregando={carregando}
       />
-      {erro && <p className="personalizacao__erro" role="alert">{erro}</p>}
+      {erro && (
+        <p className="personalizacao__erro" role="alert">
+          {erro}
+        </p>
+      )}
       <div className="personalizacao__conteudo">
         <h1 className="apenas-leitor">Escolha o modelo</h1>
         {renderizarOpcoes('Modelo do top', 'CIMA', modelos.cima)}

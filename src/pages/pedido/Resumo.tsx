@@ -1,9 +1,4 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-} from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
 import { PedidoPreview } from '../../components/PedidoPreview.tsx';
 import { TotaisPedido } from '../../components/TotaisPedido.tsx';
@@ -15,11 +10,7 @@ import type {
   ParteDaPeca,
   PontoAdereco,
 } from '../../data/pedido.ts';
-import {
-  coresDosAderecos,
-  formatarCentavos,
-  subtotalPedidoCentavos,
-} from '../../data/pedido.ts';
+import { coresDosAderecos, formatarCentavos, subtotalPedidoCentavos } from '../../data/pedido.ts';
 import {
   carregarAderecos,
   carregarModelos,
@@ -92,14 +83,16 @@ export function CardConjuntoResumo({
     aplicados.flatMap((aplicado, indice) => {
       const adereco = aderecos.find((item) => item.id === aplicado.id_adereco);
       if (!adereco) return [];
-      return [{
-        id: `${parte}:${indice}`,
-        adereco,
-        cor: corDoAdereco(adereco.id, aderecos),
-        peca: parte,
-        x: aplicado.coordenada_x,
-        y: aplicado.coordenada_y,
-      }];
+      return [
+        {
+          id: `${parte}:${indice}`,
+          adereco,
+          cor: corDoAdereco(adereco.id, aderecos),
+          peca: parte,
+          x: aplicado.coordenada_x,
+          y: aplicado.coordenada_y,
+        },
+      ];
     }),
   );
 
@@ -115,7 +108,11 @@ export function CardConjuntoResumo({
       <header className="resumo-conjunto__cabecalho">
         <h2>Conjunto {numero}</h2>
         <strong>{formatarCentavos(precoCentavos)}</strong>
-        <button className="botao botao--secundario botao--pequeno" type="button" onClick={onAlterar}>
+        <button
+          className="botao botao--secundario botao--pequeno"
+          type="button"
+          onClick={onAlterar}
+        >
           Alterar
         </button>
       </header>
@@ -243,10 +240,12 @@ function etapaDoItemIndisponivel(
   catalogos: CatalogosPedido,
 ): { indice: number; etapa: 'modelo' | 'tecido' | 'aderecos'; mensagem: string } | null {
   for (const [indice, conjunto] of conjuntos.entries()) {
-    const modeloCima = catalogos.modelos?.find((modelo) =>
-      modelo.id === conjunto.cima.id_modelo && modelo.parte === 'CIMA');
-    const modeloBaixo = catalogos.modelos?.find((modelo) =>
-      modelo.id === conjunto.baixo.id_modelo && modelo.parte === 'BAIXO');
+    const modeloCima = catalogos.modelos?.find(
+      (modelo) => modelo.id === conjunto.cima.id_modelo && modelo.parte === 'CIMA',
+    );
+    const modeloBaixo = catalogos.modelos?.find(
+      (modelo) => modelo.id === conjunto.baixo.id_modelo && modelo.parte === 'BAIXO',
+    );
     if (!modeloCima || !modeloBaixo) {
       return {
         indice,
@@ -263,8 +262,9 @@ function etapaDoItemIndisponivel(
       };
     }
 
-    const idsAderecos = [...conjunto.cima.aderecos, ...conjunto.baixo.aderecos]
-      .map((aplicado) => aplicado.id_adereco);
+    const idsAderecos = [...conjunto.cima.aderecos, ...conjunto.baixo.aderecos].map(
+      (aplicado) => aplicado.id_adereco,
+    );
     if (idsAderecos.some((id) => !catalogos.aderecos?.some((adereco) => adereco.id === id))) {
       return {
         indice,
@@ -277,13 +277,8 @@ function etapaDoItemIndisponivel(
 }
 
 export function Resumo() {
-  const {
-    conjuntos,
-    setIndiceConjuntoAtivo,
-    setCatalogos,
-    avisar,
-    adicionarConjunto,
-  } = useOutletContext<ContextoPedido>();
+  const { conjuntos, setIndiceConjuntoAtivo, setCatalogos, avisar, adicionarConjunto } =
+    useOutletContext<ContextoPedido>();
   const navigate = useNavigate();
   const [catalogoResumo, setCatalogoResumo] = useState<CatalogosPedido | null>(null);
   const [carregando, setCarregando] = useState(true);
@@ -307,7 +302,9 @@ export function Resumo() {
       })
       .catch((e: unknown) => {
         if (ativo) {
-          setErro(e instanceof Error ? e.message : 'Não foi possível carregar o catálogo do pedido.');
+          setErro(
+            e instanceof Error ? e.message : 'Não foi possível carregar o catálogo do pedido.',
+          );
         }
       })
       .finally(() => {
@@ -323,12 +320,13 @@ export function Resumo() {
     if (carregando || erro || !catalogoResumo) return;
     if (
       conjuntos.length === 0 ||
-      conjuntos.every((conjunto) =>
-        !conjunto.cima.id_modelo &&
-        !conjunto.baixo.id_modelo &&
-        !conjunto.id_tecido &&
-        conjunto.cima.aderecos.length === 0 &&
-        conjunto.baixo.aderecos.length === 0,
+      conjuntos.every(
+        (conjunto) =>
+          !conjunto.cima.id_modelo &&
+          !conjunto.baixo.id_modelo &&
+          !conjunto.id_tecido &&
+          conjunto.cima.aderecos.length === 0 &&
+          conjunto.baixo.aderecos.length === 0,
       )
     ) {
       avisar('Comece escolhendo os modelos para montar seu pedido.');
@@ -336,8 +334,9 @@ export function Resumo() {
       return;
     }
 
-    const incompleto = conjuntos.findIndex((conjunto) =>
-      !conjunto.cima.id_modelo || !conjunto.baixo.id_modelo);
+    const incompleto = conjuntos.findIndex(
+      (conjunto) => !conjunto.cima.id_modelo || !conjunto.baixo.id_modelo,
+    );
     if (incompleto >= 0) {
       setIndiceConjuntoAtivo(incompleto);
       avisar(`Complete os modelos do conjunto #${incompleto + 1} para ver o resumo.`);
@@ -360,19 +359,15 @@ export function Resumo() {
       return;
     }
     setValidado(true);
-  }, [
-    avisar,
-    carregando,
-    catalogoResumo,
-    conjuntos,
-    erro,
-    navigate,
-    setIndiceConjuntoAtivo,
-  ]);
+  }, [avisar, carregando, catalogoResumo, conjuntos, erro, navigate, setIndiceConjuntoAtivo]);
   /* oxlint-enable react(set-state-in-effect) */
 
   if (carregando) {
-    return <p className="resumo-status" role="status">Carregando catálogo do pedido...</p>;
+    return (
+      <p className="resumo-status" role="status">
+        Carregando catálogo do pedido...
+      </p>
+    );
   }
   if (erro) {
     return (
@@ -385,25 +380,29 @@ export function Resumo() {
     );
   }
   if (!catalogoResumo || !validado) {
-    return <p className="resumo-status" role="status">Conferindo os itens do pedido...</p>;
+    return (
+      <p className="resumo-status" role="status">
+        Conferindo os itens do pedido...
+      </p>
+    );
   }
 
   const modelos = catalogoResumo.modelos ?? [];
   const tecidos = catalogoResumo.tecidos ?? [];
   const aderecos = catalogoResumo.aderecos ?? [];
-  const precos = conjuntos.map((conjunto) =>
-    subtotalPedidoCentavos([conjunto], catalogoResumo),
-  );
+  const precos = conjuntos.map((conjunto) => subtotalPedidoCentavos([conjunto], catalogoResumo));
   const subtotal = subtotalPedidoCentavos(conjuntos, catalogoResumo);
 
   return (
     <div className="resumo-pedido">
       <h1>Resumo do Pedido</h1>
       {conjuntos.map((conjunto, indice) => {
-        const modeloCima = modelos.find((modelo) =>
-          modelo.id === conjunto.cima.id_modelo && modelo.parte === 'CIMA')!;
-        const modeloBaixo = modelos.find((modelo) =>
-          modelo.id === conjunto.baixo.id_modelo && modelo.parte === 'BAIXO')!;
+        const modeloCima = modelos.find(
+          (modelo) => modelo.id === conjunto.cima.id_modelo && modelo.parte === 'CIMA',
+        )!;
+        const modeloBaixo = modelos.find(
+          (modelo) => modelo.id === conjunto.baixo.id_modelo && modelo.parte === 'BAIXO',
+        )!;
         const tecido = tecidos.find((item) => item.id === conjunto.id_tecido)!;
         return (
           <CardConjuntoResumo

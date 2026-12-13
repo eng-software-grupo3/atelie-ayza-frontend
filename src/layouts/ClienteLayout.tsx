@@ -66,9 +66,7 @@ export function ClienteLayout() {
         </div>
       </header>
       <Outlet />
-      {saidaPendente && (
-        <AvisoSaidaPedido onContinuar={continuarPedido} onSair={sairDoPedido} />
-      )}
+      {saidaPendente && <AvisoSaidaPedido onContinuar={continuarPedido} onSair={sairDoPedido} />}
     </div>
   );
 }

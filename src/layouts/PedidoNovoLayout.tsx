@@ -35,8 +35,7 @@ export function PedidoNovoLayout() {
     try {
       return subtotalPedidoCentavos(
         conjuntos.filter(
-          (conjunto) =>
-            conjunto.cima.id_modelo && conjunto.baixo.id_modelo && conjunto.id_tecido,
+          (conjunto) => conjunto.cima.id_modelo && conjunto.baixo.id_modelo && conjunto.id_tecido,
         ),
         catalogos,
       );

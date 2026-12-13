@@ -94,9 +94,7 @@ export async function apiFetch(
   return resposta;
 }
 
-async function detalheErro(
-  resposta: Response,
-): Promise<{
+async function detalheErro(resposta: Response): Promise<{
   mensagem: string;
   codigo?: string;
   ids?: string[];

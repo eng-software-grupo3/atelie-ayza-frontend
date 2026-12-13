@@ -4,12 +4,12 @@ Este guia reúne a configuração e os passos para executar e validar o login co
 
 ## Endereços e fluxo
 
-| Serviço | Endereço local | Responsabilidade |
-| --- | --- | --- |
-| Frontend (Vite) | `http://localhost:5173` | Tela de login e callback da aplicação |
-| API (NestJS) | `http://localhost:3000` | Início do OAuth, callback Google e sessão |
-| PostgreSQL | `localhost:5432` | Usuários e sessões |
-| Swagger | `http://localhost:3000/api/docs` | Verificar se a API está ativa |
+| Serviço         | Endereço local                   | Responsabilidade                          |
+| --------------- | -------------------------------- | ----------------------------------------- |
+| Frontend (Vite) | `http://localhost:5173`          | Tela de login e callback da aplicação     |
+| API (NestJS)    | `http://localhost:3000`          | Início do OAuth, callback Google e sessão |
+| PostgreSQL      | `localhost:5432`                 | Usuários e sessões                        |
+| Swagger         | `http://localhost:3000/api/docs` | Verificar se a API está ativa             |
 
 O botão do frontend faz uma navegação completa para `/auth/google` na própria origem do frontend. No desenvolvimento, o proxy do Vite encaminha essa rota e as chamadas `/api` para a API local em `http://localhost:3000`. A API redireciona ao Google. O Google retorna para **a API** em `/auth/google/callback`; depois a API redireciona para `http://localhost:5173/auth/callback` com o resultado. O frontend guarda os tokens e consulta `GET /auth/me` para obter o perfil e encaminhar a pessoa à área correta.
 
@@ -172,15 +172,15 @@ npm run lint
 
 ## Diagnóstico rápido
 
-| Sintoma | Causa provável / verificação |
-| --- | --- |
-| `ERR_CONNECTION_REFUSED` ao clicar no botão | Confira se a API local está ouvindo na porta 3000 e abra `http://localhost:3000/api/docs`. O login usa o proxy do Vite na origem do frontend. |
-| API não inicia ou `/api/docs` falha | Confira se o PostgreSQL está ativo em `localhost:5432`, se o `.env` do backend existe e se as credenciais do banco estão corretas. |
-| API responde `Missing GOOGLE_CLIENT_SECRET` | Preencha `GOOGLE_CLIENT_SECRET` no `.env` do backend e reinicie a API. Nunca coloque o segredo no frontend. |
-| Google informa `redirect_uri_mismatch` | O URI registrado no Google deve ser exatamente `http://localhost:3000/auth/google/callback` e igual a `GOOGLE_CALLBACK_URL`. |
-| Google informa que o app não pode ser acessado | Confira a tela de consentimento OAuth e inclua a conta como usuário de teste, se o app estiver nesse modo. |
-| Login retorna para o frontend com erro | Confira os logs da API, `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`, acesso à conta e URI de callback. |
-| Login retorna, mas não entra na aplicação | Confirme que `FRONTEND_URL` é `http://localhost:5173`, que frontend e API usam a mesma origem local e que `GET /auth/me` funciona com o token. |
-| Frontend mudou de porta | O frontend e `FRONTEND_URL` precisam coincidir. O `vite.config.ts` usa porta fixa 5173 (`strictPort`); resolva o processo que ocupa a porta em vez de assumir uma porta alternativa. |
+| Sintoma                                        | Causa provável / verificação                                                                                                                                                         |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ERR_CONNECTION_REFUSED` ao clicar no botão    | Confira se a API local está ouvindo na porta 3000 e abra `http://localhost:3000/api/docs`. O login usa o proxy do Vite na origem do frontend.                                        |
+| API não inicia ou `/api/docs` falha            | Confira se o PostgreSQL está ativo em `localhost:5432`, se o `.env` do backend existe e se as credenciais do banco estão corretas.                                                   |
+| API responde `Missing GOOGLE_CLIENT_SECRET`    | Preencha `GOOGLE_CLIENT_SECRET` no `.env` do backend e reinicie a API. Nunca coloque o segredo no frontend.                                                                          |
+| Google informa `redirect_uri_mismatch`         | O URI registrado no Google deve ser exatamente `http://localhost:3000/auth/google/callback` e igual a `GOOGLE_CALLBACK_URL`.                                                         |
+| Google informa que o app não pode ser acessado | Confira a tela de consentimento OAuth e inclua a conta como usuário de teste, se o app estiver nesse modo.                                                                           |
+| Login retorna para o frontend com erro         | Confira os logs da API, `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`, acesso à conta e URI de callback.                                                                                 |
+| Login retorna, mas não entra na aplicação      | Confirme que `FRONTEND_URL` é `http://localhost:5173`, que frontend e API usam a mesma origem local e que `GET /auth/me` funciona com o token.                                       |
+| Frontend mudou de porta                        | O frontend e `FRONTEND_URL` precisam coincidir. O `vite.config.ts` usa porta fixa 5173 (`strictPort`); resolva o processo que ocupa a porta em vez de assumir uma porta alternativa. |
 
 > **Segurança:** `.env` do backend contém credenciais e segredos. Não os inclua em commits, capturas de tela, logs enviados publicamente ou mensagens. Para produção, use HTTPS, segredos próprios e `DB_SYNCHRONIZE` conforme a estratégia de migrações do ambiente.

@@ -1,3 +1,4 @@
+
 import { useEffect, useRef, useState } from 'react';
 import { coresDosAderecos, formatarMoeda } from '../data/pedido.ts';
 import { formatarDataEntrega, formatarDataPedido, pedidoFoiAceito } from '../data/statusPedido.ts';
@@ -86,12 +87,13 @@ export function DetalhePedidoModal({ id, numPedido, modelos, tecidos, onFechar }
   }, [onFechar]);
 
   return (
-    <div
-      className="modal-pedido__overlay"
-      onMouseDown={(evento) => {
-        if (evento.target === evento.currentTarget) onFechar();
-      }}
-    >
+    <div className="modal-pedido__overlay">
+      <button
+        type="button"
+        className="modal-pedido__fundo"
+        aria-label="Fechar detalhes do pedido"
+        onClick={onFechar}
+      />
       <section
         className="modal-pedido"
         role="dialog"
@@ -183,19 +185,23 @@ export function DetalhePedidoModal({ id, numPedido, modelos, tecidos, onFechar }
                   <div className="detalhe-linha detalhe-linha--total">
                     <span className="detalhe-linha__rotulo">Valor final</span>
                     <span className="detalhe-linha__valor">
-                      {formatarMoeda(pedido.preco_final)}
+                      {pedido.preco_final === null ? '—' : formatarMoeda(pedido.preco_final)}
                     </span>
                   </div>
                   <div className="detalhe-linha">
                     <span className="detalhe-linha__rotulo">1ª parcela</span>
                     <span className="detalhe-linha__valor">
-                      {formatarMoeda(pedido.valor_parcela_1)}
+                      {pedido.valor_parcela_1 === null
+                        ? '—'
+                        : formatarMoeda(pedido.valor_parcela_1)}
                     </span>
                   </div>
                   <div className="detalhe-linha">
                     <span className="detalhe-linha__rotulo">2ª parcela</span>
                     <span className="detalhe-linha__valor">
-                      {formatarMoeda(pedido.valor_parcela_2)}
+                      {pedido.valor_parcela_2 === null
+                        ? '—'
+                        : formatarMoeda(pedido.valor_parcela_2)}
                     </span>
                   </div>
                 </section>

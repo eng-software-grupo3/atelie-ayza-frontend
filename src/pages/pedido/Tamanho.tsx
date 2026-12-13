@@ -4,11 +4,7 @@ import camera from '../../assets/camera.svg';
 import upload from '../../assets/upload.svg';
 import { PedidoPreview } from '../../components/PedidoPreview.tsx';
 import { TotaisPedido } from '../../components/TotaisPedido.tsx';
-import {
-  tamanhos,
-  type ContextoPedido,
-  type TamanhoPeca,
-} from '../../data/pedido.ts';
+import { tamanhos, type ContextoPedido, type TamanhoPeca } from '../../data/pedido.ts';
 
 const LIMITE_FOTO_BYTES = 5 * 1024 * 1024;
 
@@ -17,10 +13,14 @@ export function Tamanho() {
   const [erroFoto, setErroFoto] = useState('');
   const entradaFoto = useRef<HTMLInputElement>(null);
   const { fotoReferencia, fotoPrevia } = rascunho.local;
-  const modeloCima = catalogos.modelos?.find((modelo) =>
-    modelo.id === rascunho.cima.id_modelo && modelo.parte === 'CIMA') ?? null;
-  const modeloBaixo = catalogos.modelos?.find((modelo) =>
-    modelo.id === rascunho.baixo.id_modelo && modelo.parte === 'BAIXO') ?? null;
+  const modeloCima =
+    catalogos.modelos?.find(
+      (modelo) => modelo.id === rascunho.cima.id_modelo && modelo.parte === 'CIMA',
+    ) ?? null;
+  const modeloBaixo =
+    catalogos.modelos?.find(
+      (modelo) => modelo.id === rascunho.baixo.id_modelo && modelo.parte === 'BAIXO',
+    ) ?? null;
   const tecido = catalogos.tecidos?.find((item) => item.id === rascunho.id_tecido) ?? null;
 
   // Sem modelo e tecido (acesso direto ou recarga) não há o que dimensionar.
@@ -100,11 +100,7 @@ export function Tamanho() {
 
   return (
     <div className="personalizacao">
-      <PedidoPreview
-        modeloCima={modeloCima}
-        modeloBaixo={modeloBaixo}
-        tecido={tecido}
-      />
+      <PedidoPreview modeloCima={modeloCima} modeloBaixo={modeloBaixo} tecido={tecido} />
       <div className="personalizacao__conteudo">
         <h1 className="apenas-leitor">Escolha os tamanhos</h1>
         {renderizarTamanhos('Tamanho do top', 'cima')}

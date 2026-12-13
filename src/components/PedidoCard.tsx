@@ -55,6 +55,12 @@ export function PedidoCard({ pedido, modelos, tecidos, onVerDetalhes }: Props) {
   const despacho = calcularDespacho(pedido.data_entrega_prevista, detalhe?.prazo_frete_dias);
   const totalConjuntos = detalhe?.conjuntos.length ?? 0;
   const motivo = pedido.motivo_recusa_cancelamento?.trim();
+  const valorPedido =
+    pedido.preco_final ??
+    (detalhe
+      ? detalhe.conjuntos.reduce((total, item) => total + Number(item.preco), 0) +
+        Number(detalhe.preco_frete)
+      : null);
 
   return (
     <article
@@ -92,7 +98,7 @@ export function PedidoCard({ pedido, modelos, tecidos, onVerDetalhes }: Props) {
           </div>
           <div className="pedido-card__valor">
             <dt className="sr-only">Valor</dt>
-            <dd>{formatarMoeda(pedido.preco_final)}</dd>
+            <dd>{valorPedido === null ? '—' : formatarMoeda(valorPedido)}</dd>
           </div>
         </dl>
       </div>
@@ -120,7 +126,6 @@ export function PedidoCard({ pedido, modelos, tecidos, onVerDetalhes }: Props) {
           Ver detalhes <span aria-hidden="true">&gt;</span>
         </button>
       </footer>
-
     </article>
   );
 }

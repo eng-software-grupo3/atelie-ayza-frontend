@@ -1,9 +1,5 @@
 import type { Dispatch, SetStateAction } from 'react';
-import type {
-  AderecoCatalogo,
-  ModeloCatalogo,
-  TecidoCatalogo,
-} from '../services/catalogo.ts';
+import type { AderecoCatalogo, ModeloCatalogo, TecidoCatalogo } from '../services/catalogo.ts';
 
 export const tamanhos = ['PP', 'P', 'M', 'G', 'GG'] as const;
 

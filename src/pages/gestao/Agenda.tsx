@@ -66,8 +66,9 @@ function rotuloData(data: string): string {
 }
 
 function rotuloMes(mes: string): string {
-  const rotulo = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' })
-    .format(dataLocal(`${mes}-01`));
+  const rotulo = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' }).format(
+    dataLocal(`${mes}-01`),
+  );
   return rotulo.charAt(0).toLocaleUpperCase('pt-BR') + rotulo.slice(1);
 }
 
@@ -121,7 +122,8 @@ export function Agenda() {
         if (ativo) setPedidos(resposta);
       })
       .catch((e: unknown) => {
-        if (ativo) setErro(e instanceof Error ? e.message : 'Não foi possível carregar os pedidos do dia.');
+        if (ativo)
+          setErro(e instanceof Error ? e.message : 'Não foi possível carregar os pedidos do dia.');
       })
       .finally(() => {
         if (ativo) setCarregandoPedidos(false);
@@ -172,14 +174,20 @@ export function Agenda() {
         `/api/gestao/agenda/${dataSelecionada}/bloqueada`,
         { method: 'PATCH', body: JSON.stringify({ bloqueada }) },
       );
-      setDias((atuais) => atuais.map((dia) => (
-        dia.data === resposta.data
-          ? {
-              ...dia,
-              estado: resposta.bloqueada ? 'bloqueada' : dia.qtd_pedidos > 0 ? 'com_entrega' : 'disponivel',
-            }
-          : dia
-      )));
+      setDias((atuais) =>
+        atuais.map((dia) =>
+          dia.data === resposta.data
+            ? {
+                ...dia,
+                estado: resposta.bloqueada
+                  ? 'bloqueada'
+                  : dia.qtd_pedidos > 0
+                    ? 'com_entrega'
+                    : 'disponivel',
+              }
+            : dia,
+        ),
+      );
       setSucesso(bloqueada ? 'Dia bloqueado com sucesso.' : 'Dia desbloqueado com sucesso.');
     } catch (e) {
       setErro(e instanceof Error ? e.message : 'Não foi possível atualizar o bloqueio do dia.');
@@ -195,8 +203,16 @@ export function Agenda() {
         <p>Selecione uma data para inspecionar ou bloquear envios</p>
       </header>
 
-      {erro && <div className="alerta alerta--erro" role="alert">{erro}</div>}
-      {sucesso && <div className="alerta alerta--sucesso" role="status">{sucesso}</div>}
+      {erro && (
+        <div className="alerta alerta--erro" role="alert">
+          {erro}
+        </div>
+      )}
+      {sucesso && (
+        <div className="alerta alerta--sucesso" role="status">
+          {sucesso}
+        </div>
+      )}
 
       <section className="agenda-calendario cartao" aria-label="Calendário de envios">
         <div className="agenda-calendario__topo">
@@ -228,11 +244,17 @@ export function Agenda() {
           aria-busy={carregandoMes}
         >
           {diasDaSemana.map((dia) => (
-            <div className="agenda-grade__semana" key={dia}>{dia}</div>
+            <div className="agenda-grade__semana" key={dia}>
+              {dia}
+            </div>
           ))}
           {diasNoCalendario.map(({ iso, numero, pertenceAoMes, diaDaAgenda }) => {
             if (!pertenceAoMes) {
-              return <span className="agenda-grade__fora" aria-hidden="true" key={iso}>{numero}</span>;
+              return (
+                <span className="agenda-grade__fora" aria-hidden="true" key={iso}>
+                  {numero}
+                </span>
+              );
             }
 
             const estado = diaDaAgenda?.estado ?? 'disponivel';
@@ -247,7 +269,9 @@ export function Agenda() {
                   `agenda-dia--${estado}`,
                   selecionado ? 'agenda-dia--selecionado' : '',
                   hoje ? 'agenda-dia--hoje' : '',
-                ].filter(Boolean).join(' ')}
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
                 aria-label={`${rotuloData(iso)}: ${
                   estado === 'bloqueada'
                     ? 'bloqueado'
@@ -276,11 +300,22 @@ export function Agenda() {
         </div>
 
         <div className="agenda-legenda" aria-label="Legenda do calendário">
-          <span><i className="agenda-legenda__marcador agenda-legenda__marcador--disponivel" /> Disponível</span>
-          <span><i className="agenda-legenda__marcador agenda-legenda__marcador--entrega" /> Com entrega</span>
-          <span><i className="agenda-legenda__marcador agenda-legenda__marcador--bloqueado" /> Bloqueado</span>
+          <span>
+            <i className="agenda-legenda__marcador agenda-legenda__marcador--disponivel" />{' '}
+            Disponível
+          </span>
+          <span>
+            <i className="agenda-legenda__marcador agenda-legenda__marcador--entrega" /> Com entrega
+          </span>
+          <span>
+            <i className="agenda-legenda__marcador agenda-legenda__marcador--bloqueado" /> Bloqueado
+          </span>
         </div>
-        {carregandoMes && <p className="agenda-mensagem" role="status">Carregando calendário...</p>}
+        {carregandoMes && (
+          <p className="agenda-mensagem" role="status">
+            Carregando calendário...
+          </p>
+        )}
       </section>
 
       <section className="agenda-detalhes cartao" aria-labelledby="agenda-dia-titulo">
@@ -318,7 +353,9 @@ export function Agenda() {
 
         <h3 className="agenda-pedidos__titulo">Pedidos com envio nesta data</h3>
         {carregandoPedidos ? (
-          <p className="agenda-mensagem" role="status">Carregando pedidos...</p>
+          <p className="agenda-mensagem" role="status">
+            Carregando pedidos...
+          </p>
         ) : pedidos.length === 0 ? (
           <p className="agenda-vazio">Nenhum pedido previsto para este dia.</p>
         ) : (
@@ -327,7 +364,9 @@ export function Agenda() {
               <li className="agenda-pedido" key={pedido.id}>
                 <div className="agenda-pedido__topo">
                   <strong>Pedido {pedido.num_pedido}</strong>
-                  <span className="agenda-pedido__status">{pedido.status.replaceAll('_', ' ')}</span>
+                  <span className="agenda-pedido__status">
+                    {pedido.status.replaceAll('_', ' ')}
+                  </span>
                 </div>
                 <p>{pedido.cliente.nome}</p>
                 <p className="agenda-pedido__endereco">{enderecoDoPedido(pedido)}</p>

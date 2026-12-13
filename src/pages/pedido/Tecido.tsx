@@ -10,8 +10,7 @@ import {
 } from '../../services/catalogo.ts';
 
 export function Tecido() {
-  const { rascunho, setRascunho, catalogos, setCatalogos } =
-    useOutletContext<ContextoPedido>();
+  const { rascunho, setRascunho, catalogos, setCatalogos } = useOutletContext<ContextoPedido>();
   const [tecidos, setTecidos] = useState<TecidoCatalogo[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState('');
@@ -56,13 +55,16 @@ export function Tecido() {
   }, [catalogos.modelos, catalogos.tecidos, setCatalogos, setRascunho]);
   /* oxlint-enable react(set-state-in-effect) */
 
-  const modeloCima = catalogos.modelos?.find((modelo) =>
-    modelo.id === rascunho.cima.id_modelo && modelo.parte === 'CIMA') ?? null;
-  const modeloBaixo = catalogos.modelos?.find((modelo) =>
-    modelo.id === rascunho.baixo.id_modelo && modelo.parte === 'BAIXO') ?? null;
+  const modeloCima =
+    catalogos.modelos?.find(
+      (modelo) => modelo.id === rascunho.cima.id_modelo && modelo.parte === 'CIMA',
+    ) ?? null;
+  const modeloBaixo =
+    catalogos.modelos?.find(
+      (modelo) => modelo.id === rascunho.baixo.id_modelo && modelo.parte === 'BAIXO',
+    ) ?? null;
   const tecidoSelecionado = tecidos.find((tecido) => tecido.id === rascunho.id_tecido) ?? null;
-  const subtotalAnterior =
-    Number(modeloCima?.valor ?? 0) + Number(modeloBaixo?.valor ?? 0);
+  const subtotalAnterior = Number(modeloCima?.valor ?? 0) + Number(modeloBaixo?.valor ?? 0);
   const valorTecido = Number(tecidoSelecionado?.preco_metro ?? 0);
 
   return (
@@ -73,7 +75,11 @@ export function Tecido() {
         tecido={tecidoSelecionado}
         carregando={carregando}
       />
-      {erro && <p className="personalizacao__erro" role="alert">{erro}</p>}
+      {erro && (
+        <p className="personalizacao__erro" role="alert">
+          {erro}
+        </p>
+      )}
       <div className="personalizacao__conteudo personalizacao__conteudo--tecidos">
         <h1 className="apenas-leitor">Escolha a malha ou tecido</h1>
         <section className="personalizacao__grupo personalizacao__grupo--tecidos">

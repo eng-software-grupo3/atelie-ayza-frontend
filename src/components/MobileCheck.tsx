@@ -69,9 +69,7 @@ function acharOverflow(): Overflow {
  * desenvolvimento (ver `main.tsx`). Não entra no build de produção.
  */
 export function MobileCheck() {
-  const [aberto, setAberto] = useState(
-    () => window.sessionStorage.getItem(CHAVE_PAINEL) === '1',
-  );
+  const [aberto, setAberto] = useState(() => window.sessionStorage.getItem(CHAVE_PAINEL) === '1');
   const [medidas, setMedidas] = useState<Medidas>(() => ({
     largura: window.innerWidth,
     altura: window.innerHeight,

@@ -35,7 +35,11 @@ const CHAVE_RETORNO = 'atelie.retorno';
 const API_URL = (import.meta.env.VITE_API_URL as string | undefined)?.trim() || '';
 
 export function urlApi(caminho: string): string {
-  const base = API_URL.replace(/\/+$/, '');
+  let fimDaBase = API_URL.length;
+  while (fimDaBase > 0 && API_URL.charCodeAt(fimDaBase - 1) === 47) {
+    fimDaBase -= 1;
+  }
+  const base = API_URL.slice(0, fimDaBase);
   let rota = caminho;
   if (!caminho.startsWith('/')) {
     rota = `/${caminho}`;

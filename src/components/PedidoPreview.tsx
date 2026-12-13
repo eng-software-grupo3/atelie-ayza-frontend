@@ -159,27 +159,28 @@ export function PedidoPreview({
 
     const imagem = new Image();
     imagem.crossOrigin = 'anonymous';
-    imagem.onload = () => void (async () => {
-      if (!ativo) return;
-      try {
-        const [cima, baixo] = await Promise.all([
-          modeloCima ? aplicarTecidoNoModelo(modeloCima.svg_url, imagem) : '',
-          modeloBaixo ? aplicarTecidoNoModelo(modeloBaixo.svg_url, imagem) : '',
-        ]);
-        if (ativo) {
-          setPreviaTecido({ url: tecido.foto!, cima, baixo });
-          setErroTecido(null);
+    imagem.onload = () =>
+      void (async () => {
+        if (!ativo) return;
+        try {
+          const [cima, baixo] = await Promise.all([
+            modeloCima ? aplicarTecidoNoModelo(modeloCima.svg_url, imagem) : '',
+            modeloBaixo ? aplicarTecidoNoModelo(modeloBaixo.svg_url, imagem) : '',
+          ]);
+          if (ativo) {
+            setPreviaTecido({ url: tecido.foto!, cima, baixo });
+            setErroTecido(null);
+          }
+        } catch (e) {
+          if (ativo) {
+            setErroTecido({
+              url: tecido.foto!,
+              message:
+                e instanceof Error ? e.message : 'Não foi possível aplicar o tecido à prévia.',
+            });
+          }
         }
-      } catch (e) {
-        if (ativo) {
-          setErroTecido({
-            url: tecido.foto!,
-            message:
-              e instanceof Error ? e.message : 'Não foi possível aplicar o tecido à prévia.',
-          });
-        }
-      }
-    })();
+      })();
     imagem.onerror = () => {
       if (ativo) {
         setErroTecido({

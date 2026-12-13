@@ -83,7 +83,10 @@ export async function aplicarTecidoNoModelo(
       ancestral = ancestral.parentElement;
     }
 
-    forma.setAttribute('fill', preenchimento && preenchimento.toLowerCase() !== 'none' ? '#fff' : 'none');
+    forma.setAttribute(
+      'fill',
+      preenchimento && preenchimento.toLowerCase() !== 'none' ? '#fff' : 'none',
+    );
     forma.setAttribute('stroke', 'none');
   }
 

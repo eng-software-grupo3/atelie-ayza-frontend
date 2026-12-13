@@ -4,12 +4,7 @@ import { apiJson } from '../../services/api.ts';
 import { urlDaImagemCatalogo } from '../../services/catalogo.ts';
 
 type StatusDashboard =
-  | 'em_analise'
-  | 'esperando_1_pag'
-  | 'em_producao'
-  | 'esperando_2_pag'
-  | 'enviado'
-  | 'concluido';
+  'em_analise' | 'esperando_1_pag' | 'em_producao' | 'esperando_2_pag' | 'enviado' | 'concluido';
 
 type ItemEstoqueBaixo = {
   id: string;
@@ -101,7 +96,9 @@ export function Dashboard() {
           </button>
         </div>
       ) : !resumo ? (
-        <p className="gestao-dashboard__estado" role="status">Carregando dashboard…</p>
+        <p className="gestao-dashboard__estado" role="status">
+          Carregando dashboard…
+        </p>
       ) : (
         <>
           <section className="gestao-dashboard__status" aria-labelledby="dashboard-status-titulo">
@@ -123,7 +120,9 @@ export function Dashboard() {
           </section>
 
           <section className="gestao-dashboard__bloco" aria-labelledby="dashboard-estoque-titulo">
-            <h2 className="gestao-dashboard__bloco-titulo" id="dashboard-estoque-titulo">FIM DE ESTOQUE</h2>
+            <h2 className="gestao-dashboard__bloco-titulo" id="dashboard-estoque-titulo">
+              FIM DE ESTOQUE
+            </h2>
             <div className="gestao-dashboard__card cartao">
               {resumo.estoqueBaixo.length ? (
                 <ul className="gestao-dashboard__estoque-lista">
@@ -157,25 +156,41 @@ export function Dashboard() {
             </div>
           </section>
 
-          <section className="gestao-dashboard__bloco gestao-dashboard__despachos" aria-labelledby="dashboard-despachos-titulo">
-            <h2 className="gestao-dashboard__bloco-titulo" id="dashboard-despachos-titulo">DESPACHOS FUTUROS</h2>
+          <section
+            className="gestao-dashboard__bloco gestao-dashboard__despachos"
+            aria-labelledby="dashboard-despachos-titulo"
+          >
+            <h2 className="gestao-dashboard__bloco-titulo" id="dashboard-despachos-titulo">
+              DESPACHOS FUTUROS
+            </h2>
             <div className="gestao-dashboard__card cartao">
               {resumo.proximasEntregas.length ? (
-                <ul className="gestao-dashboard__despachos-lista" aria-label="Pedidos para despacho nesta semana">
+                <ul
+                  className="gestao-dashboard__despachos-lista"
+                  aria-label="Pedidos para despacho nesta semana"
+                >
                   {resumo.proximasEntregas.map((pedido) => (
                     <li key={pedido.id}>
-                      <Link className="gestao-dashboard__despacho" to={`/gestao/pedidos/${encodeURIComponent(pedido.id)}`}>
+                      <Link
+                        className="gestao-dashboard__despacho"
+                        to={`/gestao/pedidos/${encodeURIComponent(pedido.id)}`}
+                      >
                         <span className="gestao-dashboard__despacho-cabecalho">
                           <strong>Despacho: {formatarData(pedido.data_despacho)}</strong>
                           <span>Entrega: {formatarData(pedido.data_entrega)} &gt;</span>
                         </span>
-                        <small>Pedido #{pedido.numero_pedido} • {pedido.nome_cliente} • {modalidadeFrete(pedido.modalidade_frete)}</small>
+                        <small>
+                          Pedido #{pedido.numero_pedido} • {pedido.nome_cliente} •{' '}
+                          {modalidadeFrete(pedido.modalidade_frete)}
+                        </small>
                       </Link>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="gestao-dashboard__vazio">Nenhum despacho previsto para esta semana.</p>
+                <p className="gestao-dashboard__vazio">
+                  Nenhum despacho previsto para esta semana.
+                </p>
               )}
               <Link className="gestao-dashboard__ver-mais" to="/gestao/agenda">
                 Ver Agenda &gt;

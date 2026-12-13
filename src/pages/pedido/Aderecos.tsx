@@ -18,8 +18,7 @@ import {
 const estiloCor = (cor: string) => ({ '--cor-adereco': cor }) as CSSProperties;
 
 export function Aderecos() {
-  const { rascunho, setRascunho, catalogos, setCatalogos } =
-    useOutletContext<ContextoPedido>();
+  const { rascunho, setRascunho, catalogos, setCatalogos } = useOutletContext<ContextoPedido>();
   const [aderecos, setAderecos] = useState<AderecoCatalogo[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState('');
@@ -31,9 +30,7 @@ export function Aderecos() {
   useEffect(() => {
     let ativo = true;
 
-    const carregar = catalogos.aderecos
-      ? Promise.resolve(catalogos.aderecos)
-      : carregarAderecos();
+    const carregar = catalogos.aderecos ? Promise.resolve(catalogos.aderecos) : carregarAderecos();
 
     void carregar
       .then((lista) => {
@@ -74,27 +71,35 @@ export function Aderecos() {
       return rascunho[campo].aderecos.flatMap((aplicado, indice) => {
         const adereco = aderecos.find((item) => item.id === aplicado.id_adereco);
         if (!adereco) return [];
-        return [{
-          id: `${peca}:${indice}`,
-          adereco,
-          cor: corDe(adereco.id),
-          peca,
-          x: aplicado.coordenada_x,
-          y: aplicado.coordenada_y,
-        }];
+        return [
+          {
+            id: `${peca}:${indice}`,
+            adereco,
+            cor: corDe(adereco.id),
+            peca,
+            x: aplicado.coordenada_x,
+            y: aplicado.coordenada_y,
+          },
+        ];
       });
     };
     return [...pontosDaPeca('CIMA'), ...pontosDaPeca('BAIXO')];
   }, [aderecos, coresPorId, rascunho]);
 
   const ausentes = useMemo(
-    () => (['cima', 'baixo'] as const).flatMap((campo) =>
-      rascunho[campo].aderecos.flatMap((aplicado, indice) =>
-        aderecos.some((item) => item.id === aplicado.id_adereco)
-          ? []
-          : [{ id: `${campo === 'cima' ? 'CIMA' : 'BAIXO'}:${indice}`, nome: aplicado.id_adereco }],
+    () =>
+      (['cima', 'baixo'] as const).flatMap((campo) =>
+        rascunho[campo].aderecos.flatMap((aplicado, indice) =>
+          aderecos.some((item) => item.id === aplicado.id_adereco)
+            ? []
+            : [
+                {
+                  id: `${campo === 'cima' ? 'CIMA' : 'BAIXO'}:${indice}`,
+                  nome: aplicado.id_adereco,
+                },
+              ],
+        ),
       ),
-    ),
     [aderecos, rascunho],
   );
 
@@ -118,10 +123,14 @@ export function Aderecos() {
   }
   if (!rascunho.id_tecido) return <Navigate to="/pedido/novo/tecido" replace />;
 
-  const modeloCima = catalogos.modelos?.find((modelo) =>
-    modelo.id === rascunho.cima.id_modelo && modelo.parte === 'CIMA') ?? null;
-  const modeloBaixo = catalogos.modelos?.find((modelo) =>
-    modelo.id === rascunho.baixo.id_modelo && modelo.parte === 'BAIXO') ?? null;
+  const modeloCima =
+    catalogos.modelos?.find(
+      (modelo) => modelo.id === rascunho.cima.id_modelo && modelo.parte === 'CIMA',
+    ) ?? null;
+  const modeloBaixo =
+    catalogos.modelos?.find(
+      (modelo) => modelo.id === rascunho.baixo.id_modelo && modelo.parte === 'BAIXO',
+    ) ?? null;
   const tecido = catalogos.tecidos?.find((item) => item.id === rascunho.id_tecido) ?? null;
 
   function selecionar(adereco: AderecoCatalogo) {

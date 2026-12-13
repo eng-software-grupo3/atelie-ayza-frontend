@@ -79,7 +79,7 @@ function erroDaAcao(erro: unknown): ErroAcao {
       codigo === 'estoque_insuficiente' ||
       codigo === 'estoque_item_inexistente' ||
       mensagem.toLowerCase().includes('estoque insuficiente'),
-    itens: erro instanceof ErroApi ? erro.itens ?? [] : [],
+    itens: erro instanceof ErroApi ? (erro.itens ?? []) : [],
   };
 }
 
@@ -130,10 +130,7 @@ function SeletorMotivoRecusa({
   useEffect(() => {
     if (!aberto) return;
     function fecharAoClicarFora(evento: PointerEvent) {
-      if (
-        evento.target instanceof Node &&
-        !containerRef.current?.contains(evento.target)
-      ) {
+      if (evento.target instanceof Node && !containerRef.current?.contains(evento.target)) {
         setAberto(false);
       }
     }
@@ -222,6 +219,7 @@ function SeletorMotivoRecusa({
               key={motivo}
               role="option"
               aria-selected={value === motivo}
+              tabIndex={-1}
               onMouseEnter={() => setIndiceAtivo(indice)}
               onMouseMove={() => setIndiceAtivo(indice)}
               onClick={() => selecionar(motivo)}
@@ -480,9 +478,7 @@ export function PedidoGestaoDetalhe() {
                     const indice = aderecos.findIndex(
                       (adereco) => adereco.id_adereco === idAdereco,
                     );
-                    return coresDosAderecos[
-                      (indice < 0 ? 0 : indice) % coresDosAderecos.length
-                    ];
+                    return coresDosAderecos[(indice < 0 ? 0 : indice) % coresDosAderecos.length];
                   };
                   const pontos: PontoAdereco[] = [
                     ...conjunto.cima.aderecos.map((adereco, indice) => ({
@@ -569,16 +565,16 @@ export function PedidoGestaoDetalhe() {
                           </p>
                           {resumoAderecos.length ? (
                             <ul>
-                                {resumoAderecos.map((adereco) => (
-                                  <li key={adereco.id}>
-                                    <span
-                                      className="detalhe-adereco-cor"
-                                      style={{ backgroundColor: corDoAdereco(adereco.id) }}
-                                      aria-hidden="true"
-                                    />
-                                    {adereco.nome} ({adereco.quantidade})
-                                  </li>
-                                ))}
+                              {resumoAderecos.map((adereco) => (
+                                <li key={adereco.id}>
+                                  <span
+                                    className="detalhe-adereco-cor"
+                                    style={{ backgroundColor: corDoAdereco(adereco.id) }}
+                                    aria-hidden="true"
+                                  />
+                                  {adereco.nome} ({adereco.quantidade})
+                                </li>
+                              ))}
                             </ul>
                           ) : (
                             <p>Sem adereços</p>
@@ -691,12 +687,14 @@ export function PedidoGestaoDetalhe() {
             </div>
           )}
           {acao && (
-            <div
-              className="gestao-pedido-acao__overlay gestao-pedido-acao__overlay--recusa"
-              onMouseDown={(evento) => {
-                if (evento.target === evento.currentTarget) fecharAcao();
-              }}
-            >
+            <div className="gestao-pedido-acao__overlay gestao-pedido-acao__overlay--recusa">
+              <button
+                type="button"
+                className="gestao-pedido-acao__fundo"
+                aria-label="Fechar diálogo de ação do pedido"
+                disabled={salvandoAcao}
+                onClick={fecharAcao}
+              />
               <section
                 className="gestao-pedido-acao__dialog gestao-pedido-acao__dialog--recusa"
                 role="dialog"
