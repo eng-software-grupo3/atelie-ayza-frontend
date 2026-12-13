@@ -200,11 +200,31 @@ function EstoqueItens({ tipo }: { tipo: TipoEstoque }) {
     }
   }, [categoria, endpoint]);
 
-  /* oxlint-disable react(set-state-in-effect) -- loading remote data is the effect's purpose */
   useEffect(() => {
-    void carregar();
-  }, [carregar]);
-  /* oxlint-enable react(set-state-in-effect) */
+    let ativo = true;
+    void request<ItemApi[]>(endpoint)
+      .then((resposta) => {
+        if (!ativo) return;
+        setItens(resposta.map(adaptarItem));
+        setErro('');
+      })
+      .catch((e: unknown) => {
+        if (ativo) {
+          setErro(
+            e instanceof Error
+              ? e.message
+              : `Não foi possível carregar ${categoria.toLowerCase()}s.`,
+          );
+        }
+      })
+      .finally(() => {
+        if (ativo) setCarregando(false);
+      });
+
+    return () => {
+      ativo = false;
+    };
+  }, [categoria, endpoint]);
 
   useEffect(() => {
     if (!fotoPreview.startsWith('blob:')) return;
@@ -799,11 +819,27 @@ export function EstoqueModelos() {
     }
   }, []);
 
-  /* oxlint-disable react(set-state-in-effect) -- loading remote data is the effect's purpose */
   useEffect(() => {
-    void carregar();
-  }, [carregar]);
-  /* oxlint-enable react(set-state-in-effect) */
+    let ativo = true;
+    void request<Modelo[]>('/api/gestao/modelos')
+      .then((resposta) => {
+        if (!ativo) return;
+        setModelos(resposta);
+        setErro('');
+      })
+      .catch((e: unknown) => {
+        if (ativo) {
+          setErro(e instanceof Error ? e.message : 'Não foi possível carregar os modelos.');
+        }
+      })
+      .finally(() => {
+        if (ativo) setCarregando(false);
+      });
+
+    return () => {
+      ativo = false;
+    };
+  }, []);
 
   useAutoDismiss(sucesso, setSucesso);
 

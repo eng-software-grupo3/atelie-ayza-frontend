@@ -63,8 +63,6 @@ export function Aderecos() {
     [aderecos],
   );
 
-  const corDe = (aderecoId: string) => coresPorId.get(aderecoId) ?? coresDosAderecos[0];
-
   const pontos = useMemo(() => {
     const pontosDaPeca = (peca: ParteDaPeca): PontoAdereco[] => {
       const campo = peca === 'CIMA' ? 'cima' : 'baixo';
@@ -75,7 +73,7 @@ export function Aderecos() {
           {
             id: `${peca}:${indice}`,
             adereco,
-            cor: corDe(adereco.id),
+            cor: coresPorId.get(adereco.id) ?? coresDosAderecos[0],
             peca,
             x: aplicado.coordenada_x,
             y: aplicado.coordenada_y,
@@ -238,7 +236,7 @@ export function Aderecos() {
                   className="adereco-card"
                   type="button"
                   key={adereco.id}
-                  style={estiloCor(corDe(adereco.id))}
+                  style={estiloCor(coresPorId.get(adereco.id) ?? coresDosAderecos[0])}
                   aria-pressed={ativoId === adereco.id}
                   data-com-pontos={pontos.some((ponto) => ponto.adereco.id === adereco.id)}
                   onClick={() => selecionar(adereco)}

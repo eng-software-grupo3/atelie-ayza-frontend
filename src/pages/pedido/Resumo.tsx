@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
 import { PedidoPreview } from '../../components/PedidoPreview.tsx';
 import { TotaisPedido } from '../../components/TotaisPedido.tsx';
@@ -280,35 +280,38 @@ export function Resumo() {
   const { conjuntos, setIndiceConjuntoAtivo, setCatalogos, avisar, adicionarConjunto } =
     useOutletContext<ContextoPedido>();
   const navigate = useNavigate();
-  const [catalogoResumo, setCatalogoResumo] = useState<CatalogosPedido | null>(null);
-  const [carregando, setCarregando] = useState(true);
-  const [erro, setErro] = useState('');
+  const [resultadoCatalogo, setResultadoCatalogo] = useState<{
+    tentativa: number;
+    catalogos: CatalogosPedido;
+  } | null>(null);
+  const [falhaCatalogo, setFalhaCatalogo] = useState<{
+    tentativa: number;
+    mensagem: string;
+  } | null>(null);
   const [tentativa, setTentativa] = useState(0);
-  const [validado, setValidado] = useState(false);
+  const catalogoResumo =
+    resultadoCatalogo?.tentativa === tentativa ? resultadoCatalogo.catalogos : null;
+  const erro = falhaCatalogo?.tentativa === tentativa ? falhaCatalogo.mensagem : '';
+  const carregando = !catalogoResumo && !erro;
 
-  /* oxlint-disable react(set-state-in-effect) -- carregamento e validação do catálogo */
   useEffect(() => {
     let ativo = true;
-    setCarregando(true);
-    setErro('');
-    setValidado(false);
 
     void Promise.all([carregarModelos(), carregarTecidos(), carregarAderecos()])
       .then(([modelos, tecidos, aderecos]) => {
         if (!ativo) return;
         const novosCatalogos = { modelos, tecidos, aderecos };
-        setCatalogoResumo(novosCatalogos);
+        setResultadoCatalogo({ tentativa, catalogos: novosCatalogos });
         setCatalogos(novosCatalogos);
       })
       .catch((e: unknown) => {
         if (ativo) {
-          setErro(
-            e instanceof Error ? e.message : 'Não foi possível carregar o catálogo do pedido.',
-          );
+          setFalhaCatalogo({
+            tentativa,
+            mensagem:
+              e instanceof Error ? e.message : 'Não foi possível carregar o catálogo do pedido.',
+          });
         }
-      })
-      .finally(() => {
-        if (ativo) setCarregando(false);
       });
 
     return () => {
@@ -316,8 +319,8 @@ export function Resumo() {
     };
   }, [setCatalogos, tentativa]);
 
-  useEffect(() => {
-    if (carregando || erro || !catalogoResumo) return;
+  const validacao = useMemo(() => {
+    if (carregando || erro || !catalogoResumo) return undefined;
     if (
       conjuntos.length === 0 ||
       conjuntos.every(
@@ -329,38 +332,51 @@ export function Resumo() {
           conjunto.baixo.aderecos.length === 0,
       )
     ) {
-      avisar('Comece escolhendo os modelos para montar seu pedido.');
-      void navigate('/pedido/novo/modelo', { replace: true });
-      return;
+      return {
+        indice: null,
+        etapa: 'modelo',
+        mensagem: 'Comece escolhendo os modelos para montar seu pedido.',
+      };
     }
 
     const incompleto = conjuntos.findIndex(
       (conjunto) => !conjunto.cima.id_modelo || !conjunto.baixo.id_modelo,
     );
     if (incompleto >= 0) {
-      setIndiceConjuntoAtivo(incompleto);
-      avisar(`Complete os modelos do conjunto #${incompleto + 1} para ver o resumo.`);
-      void navigate('/pedido/novo/modelo', { replace: true });
-      return;
+      return {
+        indice: incompleto,
+        etapa: 'modelo',
+        mensagem: `Complete os modelos do conjunto #${incompleto + 1} para ver o resumo.`,
+      };
     }
     const semTecido = conjuntos.findIndex((conjunto) => !conjunto.id_tecido);
     if (semTecido >= 0) {
-      setIndiceConjuntoAtivo(semTecido);
-      avisar(`Escolha o tecido do conjunto #${semTecido + 1} para ver o resumo.`);
-      void navigate('/pedido/novo/tecido', { replace: true });
-      return;
+      return {
+        indice: semTecido,
+        etapa: 'tecido',
+        mensagem: `Escolha o tecido do conjunto #${semTecido + 1} para ver o resumo.`,
+      };
     }
 
     const indisponivel = etapaDoItemIndisponivel(conjuntos, catalogoResumo);
     if (indisponivel) {
-      setIndiceConjuntoAtivo(indisponivel.indice);
-      avisar(indisponivel.mensagem);
-      void navigate(`/pedido/novo/${indisponivel.etapa}`, { replace: true });
-      return;
+      return {
+        indice: indisponivel.indice,
+        etapa: indisponivel.etapa,
+        mensagem: indisponivel.mensagem,
+      };
     }
-    setValidado(true);
-  }, [avisar, carregando, catalogoResumo, conjuntos, erro, navigate, setIndiceConjuntoAtivo]);
-  /* oxlint-enable react(set-state-in-effect) */
+    return null;
+  }, [carregando, catalogoResumo, conjuntos, erro]);
+
+  const validado = validacao === null;
+
+  useEffect(() => {
+    if (!validacao) return;
+    if (validacao.indice !== null) setIndiceConjuntoAtivo(validacao.indice);
+    avisar(validacao.mensagem);
+    void navigate(`/pedido/novo/${validacao.etapa}`, { replace: true });
+  }, [avisar, navigate, setIndiceConjuntoAtivo, validacao]);
 
   if (carregando) {
     return (

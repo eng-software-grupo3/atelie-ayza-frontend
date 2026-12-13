@@ -47,7 +47,7 @@ export function PedidoNovoLayout() {
         ),
       );
     },
-    [indiceConjuntoAtivo],
+    [indiceConjuntoAtivo, setConjuntos],
   );
   const avisar = useCallback((mensagem: string) => setAvisoFluxo(mensagem), []);
 

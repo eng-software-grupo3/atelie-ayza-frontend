@@ -79,60 +79,38 @@ function enderecoDoPedido(pedido: PedidoAgenda): string {
 }
 
 export function Agenda() {
-  const hoje = new Date();
+  const [hoje] = useState(() => new Date());
   const hojeIso = criarData(formatarMes(hoje), hoje.getDate());
   const [mes, setMes] = useState(() => formatarMes(hoje));
   const [dataSelecionada, setDataSelecionada] = useState(hojeIso);
-  const [dias, setDias] = useState<DiaAgenda[]>([]);
-  const [pedidos, setPedidos] = useState<PedidoAgenda[]>([]);
-  const [carregandoMes, setCarregandoMes] = useState(true);
-  const [carregandoPedidos, setCarregandoPedidos] = useState(true);
+  const [tentativaMes, setTentativaMes] = useState(0);
+  const [tentativaPedidos, setTentativaPedidos] = useState(0);
+  const [resultadoMes, setResultadoMes] = useState<{ chave: string; dias: DiaAgenda[] } | null>(
+    null,
+  );
+  const [falhaMes, setFalhaMes] = useState<{ chave: string; mensagem: string } | null>(null);
+  const [resultadoPedidos, setResultadoPedidos] = useState<{
+    chave: string;
+    pedidos: PedidoAgenda[];
+  } | null>(null);
+  const [falhaPedidos, setFalhaPedidos] = useState<{ chave: string; mensagem: string } | null>(
+    null,
+  );
   const [salvandoBloqueio, setSalvandoBloqueio] = useState(false);
-  const [erro, setErro] = useState('');
+  const [erroAcao, setErroAcao] = useState('');
   const [sucesso, setSucesso] = useState('');
-
-  useEffect(() => {
-    let ativo = true;
-    setCarregandoMes(true);
-    setErro('');
-
-    void apiJson<MesAgenda>(`/api/gestao/agenda?mes=${mes}`)
-      .then((resposta) => {
-        if (ativo) setDias(resposta.dias);
-      })
-      .catch((e: unknown) => {
-        if (ativo) setErro(e instanceof Error ? e.message : 'Não foi possível carregar a agenda.');
-      })
-      .finally(() => {
-        if (ativo) setCarregandoMes(false);
-      });
-
-    return () => {
-      ativo = false;
-    };
-  }, [mes]);
-
-  useEffect(() => {
-    let ativo = true;
-    setCarregandoPedidos(true);
-    setPedidos([]);
-
-    void apiJson<PedidoAgenda[]>(`/api/gestao/agenda/${dataSelecionada}/pedidos`)
-      .then((resposta) => {
-        if (ativo) setPedidos(resposta);
-      })
-      .catch((e: unknown) => {
-        if (ativo)
-          setErro(e instanceof Error ? e.message : 'Não foi possível carregar os pedidos do dia.');
-      })
-      .finally(() => {
-        if (ativo) setCarregandoPedidos(false);
-      });
-
-    return () => {
-      ativo = false;
-    };
-  }, [dataSelecionada]);
+  const chaveMes = `${mes}:${tentativaMes}`;
+  const chavePedidos = `${dataSelecionada}:${tentativaPedidos}`;
+  const dias = useMemo(
+    () => (resultadoMes?.chave === chaveMes ? resultadoMes.dias : []),
+    [chaveMes, resultadoMes],
+  );
+  const pedidos = resultadoPedidos?.chave === chavePedidos ? resultadoPedidos.pedidos : [];
+  const erroMes = falhaMes?.chave === chaveMes ? falhaMes.mensagem : '';
+  const erroPedidos = falhaPedidos?.chave === chavePedidos ? falhaPedidos.mensagem : '';
+  const carregandoMes = resultadoMes?.chave !== chaveMes && !erroMes;
+  const carregandoPedidos = resultadoPedidos?.chave !== chavePedidos && !erroPedidos;
+  const erro = erroAcao || erroMes || erroPedidos;
 
   const diasNoCalendario = useMemo(() => {
     const [ano, numeroMes] = mes.split('-').map(Number);
@@ -154,6 +132,49 @@ export function Agenda() {
     });
   }, [dias, mes]);
 
+  useEffect(() => {
+    let ativo = true;
+
+    void apiJson<MesAgenda>(`/api/gestao/agenda?mes=${mes}`)
+      .then((resposta) => {
+        if (ativo) setResultadoMes({ chave: chaveMes, dias: resposta.dias });
+      })
+      .catch((e: unknown) => {
+        if (ativo) {
+          setFalhaMes({
+            chave: chaveMes,
+            mensagem: e instanceof Error ? e.message : 'Não foi possível carregar a agenda.',
+          });
+        }
+      });
+
+    return () => {
+      ativo = false;
+    };
+  }, [chaveMes, mes]);
+
+  useEffect(() => {
+    let ativo = true;
+
+    void apiJson<PedidoAgenda[]>(`/api/gestao/agenda/${dataSelecionada}/pedidos`)
+      .then((resposta) => {
+        if (ativo) setResultadoPedidos({ chave: chavePedidos, pedidos: resposta });
+      })
+      .catch((e: unknown) => {
+        if (ativo) {
+          setFalhaPedidos({
+            chave: chavePedidos,
+            mensagem:
+              e instanceof Error ? e.message : 'Não foi possível carregar os pedidos do dia.',
+          });
+        }
+      });
+
+    return () => {
+      ativo = false;
+    };
+  }, [chavePedidos, dataSelecionada]);
+
   const diaSelecionado = dias.find((dia) => dia.data === dataSelecionada);
 
   function navegarMes(deslocamento: number) {
@@ -162,35 +183,43 @@ export function Agenda() {
     const novoMes = formatarMes(novaData);
     setMes(novoMes);
     setDataSelecionada(criarData(novoMes, 1));
+    setTentativaMes((atual) => atual + 1);
+    setTentativaPedidos((atual) => atual + 1);
+    setErroAcao('');
     setSucesso('');
   }
 
   async function alterarBloqueio(bloqueada: boolean) {
     setSalvandoBloqueio(true);
-    setErro('');
+    setErroAcao('');
     setSucesso('');
     try {
       const resposta = await apiJson<RespostaBloqueio>(
         `/api/gestao/agenda/${dataSelecionada}/bloqueada`,
         { method: 'PATCH', body: JSON.stringify({ bloqueada }) },
       );
-      setDias((atuais) =>
-        atuais.map((dia) =>
-          dia.data === resposta.data
-            ? {
-                ...dia,
-                estado: resposta.bloqueada
-                  ? 'bloqueada'
-                  : dia.qtd_pedidos > 0
-                    ? 'com_entrega'
-                    : 'disponivel',
-              }
-            : dia,
-        ),
+      setResultadoMes((atual) =>
+        atual?.chave !== chaveMes
+          ? atual
+          : {
+              ...atual,
+              dias: atual.dias.map((dia) =>
+                dia.data === resposta.data
+                  ? {
+                      ...dia,
+                      estado: resposta.bloqueada
+                        ? 'bloqueada'
+                        : dia.qtd_pedidos > 0
+                          ? 'com_entrega'
+                          : 'disponivel',
+                    }
+                  : dia,
+              ),
+            },
       );
       setSucesso(bloqueada ? 'Dia bloqueado com sucesso.' : 'Dia desbloqueado com sucesso.');
     } catch (e) {
-      setErro(e instanceof Error ? e.message : 'Não foi possível atualizar o bloqueio do dia.');
+      setErroAcao(e instanceof Error ? e.message : 'Não foi possível atualizar o bloqueio do dia.');
     } finally {
       setSalvandoBloqueio(false);
     }
@@ -282,7 +311,8 @@ export function Agenda() {
                 aria-pressed={selecionado}
                 onClick={() => {
                   setDataSelecionada(iso);
-                  setErro('');
+                  setTentativaPedidos((atual) => atual + 1);
+                  setErroAcao('');
                   setSucesso('');
                 }}
               >

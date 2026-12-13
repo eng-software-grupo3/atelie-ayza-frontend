@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useOutletContext } from 'react-router-dom';
 import { TotaisPedido } from '../../components/TotaisPedido.tsx';
 import {
@@ -117,11 +117,16 @@ export function Entrega() {
   const { usuario } = useAuth();
   const [mesExibido, setMesExibido] = useState(() => mesLocal(new Date()));
   const [cotacao, setCotacao] = useState<CotacaoFrete | null>(null);
-  const [carregandoFrete, setCarregandoFrete] = useState(false);
-  const [erroFrete, setErroFrete] = useState('');
-  const [calendario, setCalendario] = useState<DatasDisponiveis | null>(null);
-  const [carregandoCalendario, setCarregandoCalendario] = useState(false);
-  const [erroCalendario, setErroCalendario] = useState('');
+  const [cotacaoManualSolicitada, setCotacaoManualSolicitada] = useState(false);
+  const [falhaFrete, setFalhaFrete] = useState<{ chave: string; mensagem: string } | null>(null);
+  const [resultadoCalendario, setResultadoCalendario] = useState<{
+    chave: string;
+    dados: DatasDisponiveis;
+  } | null>(null);
+  const [falhaCalendario, setFalhaCalendario] = useState<{
+    chave: string;
+    mensagem: string;
+  } | null>(null);
   const [tentativaCalendario, setTentativaCalendario] = useState(0);
   const [erro, setErro] = useState('');
   const [enviando, setEnviando] = useState(false);
@@ -129,9 +134,18 @@ export function Entrega() {
   const requisicaoCotacao = useRef(0);
   const fotosEnviadas = useRef(new WeakMap<File, string>());
 
-  const modalidadeSelecionada = cotacao?.modalidades.find(
+  const chaveCotacao = `${dadosEntrega.cep}:${conjuntos.length}`;
+  const erroFrete = falhaFrete?.chave === chaveCotacao ? falhaFrete.mensagem : '';
+  const cotacaoAtual = dadosEntrega.quantidadeConjuntosCotada === conjuntos.length ? cotacao : null;
+  const modalidadeSelecionada = cotacaoAtual?.modalidades.find(
     (modalidade) => modalidade.modalidade === dadosEntrega.modalidadeFrete,
   );
+  const prazoFreteCalendario = modalidadeSelecionada?.prazo_frete_dias ?? 0;
+  const chaveCalendario = `${mesExibido}:${modalidadeSelecionada?.modalidade ?? 'sem-frete'}:${prazoFreteCalendario}:${dadosEntrega.cep}:${conjuntos.length}:${tentativaCalendario}`;
+  const calendario =
+    resultadoCalendario?.chave === chaveCalendario ? resultadoCalendario.dados : null;
+  const erroCalendario = falhaCalendario?.chave === chaveCalendario ? falhaCalendario.mensagem : '';
+  const carregandoCalendario = !calendario && !erroCalendario;
   const catalogoCompleto = conjuntos.every((conjunto) => {
     if (
       !conjunto.id_tecido ||
@@ -156,6 +170,12 @@ export function Entrega() {
   const telefoneNumeros = normalizarTelefone(dadosEntrega.telefone);
   const telefoneValido = /^[1-9]\d{9,10}$/.test(telefoneNumeros);
   const cepValido = /^\d{8}$/.test(dadosEntrega.cep.replace(/\D/g, ''));
+  const carregandoFrete =
+    cepValido &&
+    (cotacaoManualSolicitada ||
+      (dadosEntrega.quantidadeConjuntosCotada !== null &&
+        dadosEntrega.quantidadeConjuntosCotada !== conjuntos.length)) &&
+    !erroFrete;
   const numeroValido = dadosEntrega.semNumero || Boolean(dadosEntrega.numero.trim());
   const dataSelecionadaValida = Boolean(
     dadosEntrega.dataEntregaPrevista &&
@@ -179,7 +199,6 @@ export function Entrega() {
       ? subtotalCentavos + Math.round(modalidadeSelecionada.preco * 100)
       : null;
 
-  /* oxlint-disable react(set-state-in-effect) */
   useEffect(() => {
     if (
       dadosEntrega.quantidadeConjuntosCotada === null ||
@@ -189,22 +208,8 @@ export function Entrega() {
     }
 
     const idRequisicao = ++requisicaoCotacao.current;
-    setCotacao(null);
-    setCalendario(null);
-    setErroFrete('');
-    setErroCalendario('');
-    setCarregandoFrete(cepValido);
-    setDadosEntrega((atual) => ({
-      ...atual,
-      quantidadeConjuntosCotada: null,
-      modalidadeFrete: '',
-      dataEntregaPrevista: '',
-    }));
-
-    if (!cepValido) {
-      setCarregandoFrete(false);
-      return;
-    }
+    const chaveDaCotacao = `${dadosEntrega.cep}:${conjuntos.length}`;
+    if (!cepValido) return;
 
     void cotarFrete(dadosEntrega.cep, conjuntos.length)
       .then((resultado) => {
@@ -218,15 +223,13 @@ export function Entrega() {
           bairro: resultado.endereco.bairro ?? atual.bairro,
           bairroViaCep: Boolean(resultado.endereco.bairro?.trim()),
           quantidadeConjuntosCotada: conjuntos.length,
+          modalidadeFrete: '',
+          dataEntregaPrevista: '',
         }));
       })
       .catch((erroDaCotacao: unknown) => {
         if (idRequisicao !== requisicaoCotacao.current) return;
-        setErroFrete(mensagemDaCotacao(erroDaCotacao));
-        setDadosEntrega((atual) => ({ ...atual, quantidadeConjuntosCotada: null }));
-      })
-      .finally(() => {
-        if (idRequisicao === requisicaoCotacao.current) setCarregandoFrete(false);
+        setFalhaFrete({ chave: chaveDaCotacao, mensagem: mensagemDaCotacao(erroDaCotacao) });
       });
   }, [
     conjuntos.length,
@@ -235,44 +238,37 @@ export function Entrega() {
     cepValido,
     setDadosEntrega,
   ]);
-  /* oxlint-enable react(set-state-in-effect) */
 
   // A cotação revalida endereço e preço para o mês e prazo de frete escolhidos.
-  /* oxlint-disable react(set-state-in-effect) */
   useEffect(() => {
     let ativo = true;
-    setCalendario(null);
-    setErroCalendario('');
-    setCarregandoCalendario(true);
 
     // Antes da escolha do frete, mostra a agenda considerando apenas a confecção.
     // Ao escolher uma modalidade, atualiza os dias com o prazo daquele frete.
-    void carregarDatasDisponiveis(mesExibido, modalidadeSelecionada?.prazo_frete_dias ?? 0)
+    void carregarDatasDisponiveis(mesExibido, prazoFreteCalendario)
       .then((resultado) => {
-        if (ativo) setCalendario(resultado);
+        if (ativo) setResultadoCalendario({ chave: chaveCalendario, dados: resultado });
       })
       .catch((erroDaAgenda: unknown) => {
         if (ativo) {
-          setErroCalendario(
-            erroDaAgenda instanceof Error
-              ? erroDaAgenda.message
-              : 'Não foi possível carregar as datas. Tente novamente.',
-          );
+          setFalhaCalendario({
+            chave: chaveCalendario,
+            mensagem:
+              erroDaAgenda instanceof Error
+                ? erroDaAgenda.message
+                : 'Não foi possível carregar as datas. Tente novamente.',
+          });
         }
-      })
-      .finally(() => {
-        if (ativo) setCarregandoCalendario(false);
       });
 
     return () => {
       ativo = false;
     };
-  }, [mesExibido, modalidadeSelecionada, tentativaCalendario]);
-  /* oxlint-enable react(set-state-in-effect) */
+  }, [chaveCalendario, mesExibido, prazoFreteCalendario]);
 
   function atualizarCep(valor: string) {
     requisicaoCotacao.current += 1;
-    setCarregandoFrete(false);
+    setCotacaoManualSolicitada(false);
     setDadosEntrega((atual) => ({
       ...atual,
       cep: valor.replace(/\D/g, '').slice(0, 8),
@@ -285,18 +281,17 @@ export function Entrega() {
       dataEntregaPrevista: '',
     }));
     setCotacao(null);
-    setCalendario(null);
-    setErroFrete('');
-    setErroCalendario('');
+    setFalhaFrete(null);
     setErro('');
   }
 
   async function calcularFrete() {
     setErro('');
-    setErroFrete('');
+    setFalhaFrete(null);
+    setCotacaoManualSolicitada(false);
     const idRequisicao = ++requisicaoCotacao.current;
     setCotacao(null);
-    setCalendario(null);
+    setTentativaCalendario((tentativa) => tentativa + 1);
     setDadosEntrega((atual) => ({
       ...atual,
       quantidadeConjuntosCotada: null,
@@ -305,11 +300,14 @@ export function Entrega() {
     }));
 
     if (!cepValido) {
-      setErroFrete('Informe um CEP com 8 números para calcular o frete.');
+      setFalhaFrete({
+        chave: chaveCotacao,
+        mensagem: 'Informe um CEP com 8 números para calcular o frete.',
+      });
       return;
     }
 
-    setCarregandoFrete(true);
+    setCotacaoManualSolicitada(true);
     try {
       const quantidadeCotada = conjuntos.length;
       const resultado = await cotarFrete(dadosEntrega.cep, quantidadeCotada);
@@ -324,13 +322,14 @@ export function Entrega() {
         bairroViaCep: Boolean(resultado.endereco.bairro?.trim()),
         quantidadeConjuntosCotada: quantidadeCotada,
       }));
-      setErroCalendario('');
     } catch (erroDaCotacao: unknown) {
       if (idRequisicao === requisicaoCotacao.current) {
-        setErroFrete(mensagemDaCotacao(erroDaCotacao));
+        setFalhaFrete({ chave: chaveCotacao, mensagem: mensagemDaCotacao(erroDaCotacao) });
       }
     } finally {
-      if (idRequisicao === requisicaoCotacao.current) setCarregandoFrete(false);
+      if (idRequisicao === requisicaoCotacao.current) {
+        setCotacaoManualSolicitada(false);
+      }
     }
   }
 
@@ -340,8 +339,7 @@ export function Entrega() {
       modalidadeFrete: modalidade.modalidade,
       dataEntregaPrevista: '',
     }));
-    setCalendario(null);
-    setErroCalendario('');
+    setTentativaCalendario((tentativa) => tentativa + 1);
     setErro('');
   }
 
@@ -369,7 +367,6 @@ export function Entrega() {
   function navegarMes(diferenca: number) {
     setMesExibido((atual) => mudarMes(atual, diferenca));
     setDadosEntrega((atual) => ({ ...atual, dataEntregaPrevista: '' }));
-    setErroCalendario('');
   }
 
   function erroDeEnvio(erroEnvio: unknown) {
@@ -528,10 +525,7 @@ export function Entrega() {
     Number(mesExibido.slice(5, 7)),
     0,
   ).getDate();
-  const calendarioCarregado = useMemo(
-    () => calendario?.mes === mesExibido,
-    [calendario, mesExibido],
-  );
+  const calendarioCarregado = calendario?.mes === mesExibido;
 
   return (
     <section className="entrega">
@@ -682,20 +676,20 @@ export function Entrega() {
               />
             </label>
           </div>
-          {cotacao && (
+          {cotacaoAtual && (
             <p className="entrega__endereco-cotado" role="status">
-              {cotacao.endereco.cidade} - {cotacao.endereco.estado}
+              {cotacaoAtual.endereco.cidade} - {cotacaoAtual.endereco.estado}
             </p>
           )}
         </section>
 
         <section className="entrega__secao" aria-labelledby="entrega-frete-titulo">
           <h2 id="entrega-frete-titulo">Modalidade de frete</h2>
-          {cotacao ? (
-            cotacao.modalidades.length ? (
+          {cotacaoAtual ? (
+            cotacaoAtual.modalidades.length ? (
               <>
                 <div className="entrega__fretes" role="radiogroup" aria-label="Escolha do frete">
-                  {cotacao.modalidades.map((modalidade) => (
+                  {cotacaoAtual.modalidades.map((modalidade) => (
                     <label
                       className={`entrega__frete${dadosEntrega.modalidadeFrete === modalidade.modalidade ? ' entrega__frete--selecionado' : ''}`}
                       key={modalidade.modalidade}
