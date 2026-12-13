@@ -69,6 +69,25 @@ function formatarCep(valor: string): string {
   return digitos.length > 5 ? `${digitos.slice(0, 5)}-${digitos.slice(5)}` : digitos;
 }
 
+function normalizarTelefone(valor: string): string {
+  return valor.replace(/\D/g, '').slice(0, 11);
+}
+
+function formatarTelefone(valor: string): string {
+  const digitos = normalizarTelefone(valor);
+  if (!digitos) return '';
+  if (digitos.length <= 2) {
+    return `(${digitos}${digitos.length === 2 ? ')' : ''}`;
+  }
+
+  const ddd = digitos.slice(0, 2);
+  const numero = digitos.slice(2);
+  if (numero.length <= 4) return `(${ddd}) ${numero}`;
+
+  const digitosAntesDoHifen = numero.length > 8 ? 5 : 4;
+  return `(${ddd}) ${numero.slice(0, digitosAntesDoHifen)}-${numero.slice(digitosAntesDoHifen)}`;
+}
+
 function conjuntoCompleto(conjunto: ConjuntoPedidoBody): conjunto is ConjuntoPedidoCompleto {
   return Boolean(conjunto.id_tecido && conjunto.cima.id_modelo && conjunto.baixo.id_modelo);
 }
@@ -134,7 +153,8 @@ export function Entrega() {
     );
   });
   const subtotalCentavos = catalogoCompleto ? subtotalPedidoCentavos(conjuntos, catalogos) : null;
-  const telefoneValido = /^[1-9]\d{9,10}$/.test(dadosEntrega.telefone.replace(/\D/g, ''));
+  const telefoneNumeros = normalizarTelefone(dadosEntrega.telefone);
+  const telefoneValido = /^[1-9]\d{9,10}$/.test(telefoneNumeros);
   const cepValido = /^\d{8}$/.test(dadosEntrega.cep.replace(/\D/g, ''));
   const numeroValido = dadosEntrega.semNumero || Boolean(dadosEntrega.numero.trim());
   const dataSelecionadaValida = Boolean(
@@ -479,7 +499,7 @@ export function Entrega() {
         }),
       );
       const criado = await criarPedido({
-        telefone: dadosEntrega.telefone,
+        telefone: telefoneNumeros,
         endereco: {
           cep: dadosEntrega.cep,
           numero: dadosEntrega.semNumero ? 'S/N' : dadosEntrega.numero,
@@ -536,13 +556,17 @@ export function Entrega() {
               <span className="campo__rotulo">Telefone</span>
               <input
                 autoComplete="tel"
-                inputMode="tel"
-                maxLength={18}
+                inputMode="numeric"
+                maxLength={15}
                 placeholder="(00) 00000-0000"
                 required
-                value={dadosEntrega.telefone}
+                type="tel"
+                value={formatarTelefone(dadosEntrega.telefone)}
                 onChange={(evento) =>
-                  setDadosEntrega((atual) => ({ ...atual, telefone: evento.target.value }))
+                  setDadosEntrega((atual) => ({
+                    ...atual,
+                    telefone: normalizarTelefone(evento.target.value),
+                  }))
                 }
               />
             </label>
