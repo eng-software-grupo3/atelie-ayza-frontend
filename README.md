@@ -4,6 +4,8 @@ Este repositório contém a interface web do Ateliê Ayza. O sistema usa **React
 
 Este guia explica o que o sistema faz, como iniciar os dois projetos no computador e como testar a interface no celular.
 
+Para detalhes sobre serviços, padrões e decisões de design, consulte [Arquitetura do frontend](ARQUITETURA.md).
+
 ## Visão geral do sistema
 
 | Área | O que oferece |

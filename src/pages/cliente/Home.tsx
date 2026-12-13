@@ -8,6 +8,8 @@ import iconeInstagram from '../../assets/home/icone-instagram.svg';
 import iconeLocalizacao from '../../assets/home/icone-localizacao.svg';
 import iconeWhatsapp from '../../assets/home/icone-whatsapp.svg';
 import marca from '../../assets/home/marca.png';
+import fotoAtelie1 from '../../assets/home/atelie_1.jpeg';
+import fotoAtelie2 from '../../assets/home/atelie_2.jpeg';
 
 export function Home() {
   const { usuario, carregando } = useAuth();
@@ -52,22 +54,37 @@ export function Home() {
         </section>
 
         <section className="home__atelie" aria-labelledby="home-atelie">
-          <div className="home__atelie-marca" aria-hidden="true">
-            <img className="home__atelie-desenho" src={marca} alt="" />
-            <img className="home__atelie-assinatura" src={assinaturaSecao} alt="" />
-            <span className="home__atelie-rotulo">ATELIÊ</span>
+          <div className="home__atelie-conteudo">
+            <div className="home__atelie-texto">
+              <h2 className="home__titulo home__titulo--claro" id="home-atelie">
+                Sobre o ateliê
+              </h2>
+
+              <p className="home__texto">
+                Cada peça nasce de uma conversa, de um desejo e de um olhar atento aos detalhes. No
+                Ateliê Ayza, modelos, tecidos e adereços se encontram para vestir a sua
+                personalidade — do biquíni mais simples às criações cheias de cor, argolas e malhas
+                vibrantes. É costura, é arte e é, acima de tudo, um jeito de contar a sua história.
+              </p>
+
+              <div className="home__atelie-marca" aria-hidden="true">
+                <img className="home__atelie-desenho" src={marca} alt="" />
+                <img className="home__atelie-assinatura" src={assinaturaSecao} alt="" />
+                <span className="home__atelie-rotulo">ATELIÊ</span>
+              </div>
+            </div>
+
+            <div className="home__atelie-fotos">
+              <img
+                src={fotoAtelie1}
+                alt="Interior do Ateliê Ayza com araras de roupas e mesa de atendimento"
+              />
+              <img
+                src={fotoAtelie2}
+                alt="Espaço de espera do ateliê com sofá e a frase “O padrão aqui é se sentir bem!”"
+              />
+            </div>
           </div>
-
-          <h2 className="home__titulo home__titulo--claro" id="home-atelie">
-            Sobre o ateliê
-          </h2>
-
-          <p className="home__texto">
-            Cada peça nasce de uma conversa, de um desejo e de um olhar atento aos detalhes. No
-            Ateliê Ayza, modelos, tecidos e adereços se encontram para vestir a sua personalidade —
-            do biquíni mais simples às criações cheias de cor, argolas e malhas vibrantes. É
-            costura, é arte e é, acima de tudo, um jeito de contar a sua história.
-          </p>
         </section>
       </main>
 

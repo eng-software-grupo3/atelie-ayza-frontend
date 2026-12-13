@@ -223,7 +223,7 @@
   font-size: clamp(14px, 3.2vw, 16px);
   letter-spacing: 0.1em;
   line-height: 1.35;
-  text-align: justify;
+  text-align: left;
 }
 
 .home__atelie {
@@ -269,7 +269,43 @@
   font-size: clamp(15px, 4.5vw, 18px);
   letter-spacing: 0.1em;
   line-height: 1.3;
-  text-align: justify;
+  text-align: left;
+}
+
+.home__atelie-conteudo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(20px, 4.5vw, 30px);
+  width: 100%;
+}
+
+.home__atelie-texto {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: clamp(16px, 3.5vw, 24px);
+  width: 100%;
+}
+
+.home__atelie-texto .home__titulo {
+  text-align: left;
+}
+
+.home__atelie-fotos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(10px, 3vw, 18px);
+  width: 100%;
+  max-width: 760px;
+}
+
+.home__atelie-fotos img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 10px;
+  object-fit: cover;
 }
 
 .home__rodape {
@@ -351,6 +387,37 @@
   text-align: right;
 }
 
+@media (max-width: 767px) {
+  .home__atelie-marca {
+    display: none;
+  }
+
+  .home__atelie-fotos {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
+    padding-inline: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .home__atelie-fotos::-webkit-scrollbar {
+    display: none;
+  }
+
+  .home__atelie-fotos img {
+    flex: none;
+    width: 88%;
+    height: auto;
+    scroll-snap-align: start;
+  }
+}
+
 @media (max-width: 359px) {
   .home__apresentacao {
     grid-template-columns: 1fr;
@@ -422,6 +489,43 @@
     max-width: 760px;
     font-size: 22px;
     line-height: 1.55;
+  }
+
+  .home__atelie-conteudo {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-areas: 'fotos texto';
+    align-items: center;
+    column-gap: clamp(32px, 5vw, 64px);
+    width: 100%;
+    max-width: 1280px;
+  }
+
+  .home__atelie-texto {
+    grid-area: texto;
+  }
+
+  .home__atelie-conteudo .home__texto {
+    max-width: none;
+  }
+
+  .home__atelie-fotos {
+    grid-area: fotos;
+    display: flex;
+    align-items: center;
+    max-width: none;
+  }
+
+  .home__atelie-fotos img {
+    width: 55%;
+    transform: translateY(-10%);
+  }
+
+  .home__atelie-fotos img + img {
+    position: relative;
+    z-index: 1;
+    margin-left: -10%;
+    transform: translateY(10%);
   }
 
   .home__rodape {
